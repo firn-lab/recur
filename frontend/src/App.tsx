@@ -16,6 +16,8 @@ import CalendarGrid from "./components/pages/CalendarPage";
 import GroupsPage from "./components/pages/GroupsPage";
 import GroupDetailPage from "./components/pages/GroupDetailPage";
 import JoinGroupPage from "./components/pages/JoinGroupPage";
+import ImpressumPage from "./components/pages/ImpressumPage";
+import DatenschutzPage from "./components/pages/DatenschutzPage";
 
 function OAuthErrorPage() {
   const [searchParams] = useSearchParams();
@@ -40,6 +42,8 @@ function App() {
       <Route path="/register" element={<SignupPage />} />
       <Route path="/oauth/success" element={<OAuthCallbackPage />} />
       <Route path="/auth/error" element={<OAuthErrorPage />} />
+      <Route path="/impressum" element={<ImpressumPage />} />
+      <Route path="/datenschutz" element={<DatenschutzPage />} />
       <Route
         path="/calendar"
         element={
