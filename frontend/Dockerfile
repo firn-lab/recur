@@ -25,7 +25,7 @@ COPY --from=build-stage /app/public ./public
 EXPOSE 3000
 ENV PORT=3000
 # Docker sets HOSTNAME to the container id, which server.js would bind to - a
-# single IP, unreachable from the other network (cloudflared -> 502).
+# single IP, unreachable from outside the container (proxy -> 502).
 ENV HOSTNAME=0.0.0.0
 # Which backend to proxy /api, /oauth2, /login/oauth2 to - overridden per
 # environment (backend-dev / backend-prod) via the container's BACKEND_URL
