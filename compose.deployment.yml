@@ -69,7 +69,7 @@
 
 services:
   backend-dev:
-    image: ghcr.io/hebbie-labs/recur-backend:dev
+    image: ghcr.io/firn-lab/recur-backend:dev
     container_name: recur-backend-dev
     restart: unless-stopped
     environment:
@@ -95,7 +95,7 @@ services:
       - homepage.description=API, kein Web-UI
 
   frontend-dev:
-    image: ghcr.io/hebbie-labs/recur-frontend:dev
+    image: ghcr.io/firn-lab/recur-frontend:dev
     container_name: recur-frontend-dev
     restart: unless-stopped
     environment:
@@ -114,7 +114,7 @@ services:
       - homepage.description=Recur Dev-Frontend
 
   db-dev:
-    image: ghcr.io/hebbie-labs/recur-db:dev
+    image: ghcr.io/firn-lab/recur-db:dev
     container_name: recur-db-dev
     restart: unless-stopped
     environment:
@@ -133,7 +133,7 @@ services:
       - homepage.description=Postgres, kein Web-UI
 
   backend-prod:
-    image: ghcr.io/hebbie-labs/recur-backend:latest
+    image: ghcr.io/firn-lab/recur-backend:latest
     container_name: recur-backend-prod
     restart: unless-stopped
     environment:
@@ -159,7 +159,7 @@ services:
       - homepage.description=API, kein Web-UI
 
   frontend-prod:
-    image: ghcr.io/hebbie-labs/recur-frontend:latest
+    image: ghcr.io/firn-lab/recur-frontend:latest
     container_name: recur-frontend-prod
     restart: unless-stopped
     environment:
@@ -178,7 +178,7 @@ services:
       - homepage.description=Recur Prod-Frontend
 
   db-prod:
-    image: ghcr.io/hebbie-labs/recur-db:latest
+    image: ghcr.io/firn-lab/recur-db:latest
     container_name: recur-db-prod
     restart: unless-stopped
     environment:
@@ -201,7 +201,7 @@ services:
     # `coming-soon-*` tag push (see deploy-www). Independent of :dev/:latest
     # since the underlying app version is moot while COMING_SOON_MODE gates
     # every route before it matters.
-    image: ghcr.io/hebbie-labs/recur-frontend:coming-soon
+    image: ghcr.io/firn-lab/recur-frontend:coming-soon
     container_name: recur-frontend-www
     restart: unless-stopped
     environment:
