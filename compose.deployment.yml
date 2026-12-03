@@ -1,16 +1,12 @@
 # Deployment compose for the self-hosted home server (reached from the
-# internet via a Cloudflare Tunnel pointed at the frontend containers below
-# - nothing else needs to be publicly reachable).
+# internet via NPMplus on a VPS, see firn-lab/homelab, pointed at the
+# frontend containers below - nothing else needs to be publicly reachable).
 #
-# The cloudflared container runs in a separate stack (the homelab compose,
-# outside this repo), so it reaches the frontends by container name
-# (e.g. http://recur-frontend-dev:3000) over the shared external "tunnel"
-# network, not over this stack's own default network. That default network
-# is deleted and recreated on every `docker compose down`/recreate, so a
-# manual `docker network connect` of cloudflared to it silently breaks
-# (502 Bad Gateway, "no such host" in cloudflared's logs). "tunnel" is
-# external, so Compose never removes it; deploy.yml creates it if missing,
-# and the homelab compose must attach cloudflared to it as well.
+# NPMplus runs on the VPS and reaches the home server over WireGuard, so the
+# frontends publish their port only on the home server's WireGuard address
+# 10.10.0.2 (e.g. http://10.10.0.2:3080 for frontend-dev), not on all
+# interfaces. The host has net.ipv4.ip_nonlocal_bind=1, so Docker can bind
+# that address even before wg0 is up.
 #
 # This file lives at /srv/recur/compose.deployment.yml on the host, which
 # .github/workflows/deploy.yml drives with:
@@ -37,7 +33,7 @@
 #   DEV_JWT_SECRET, PROD_JWT_SECRET            - backend JWT signing secrets
 #   DEV_GOOGLE_CLIENT_ID, DEV_GOOGLE_CLIENT_SECRET,
 #   PROD_GOOGLE_CLIENT_ID, PROD_GOOGLE_CLIENT_SECRET  - Google OAuth2 app credentials
-#   DEV_PUBLIC_ORIGIN, PROD_PUBLIC_ORIGIN      - the public hostnames below (Cloudflare Tunnel), e.g. https://dev.recur.example.com
+#   DEV_PUBLIC_ORIGIN, PROD_PUBLIC_ORIGIN      - the public hostnames below (NPMplus on the VPS), e.g. https://dev.recur.example.com
 # Optional (default empty - the backend then simply has mail / web push off):
 #   BREVO_API_KEY, MAIL_FROM                   - transactional email (shared by dev and prod)
 #   DEV_VAPID_PUBLIC_KEY, DEV_VAPID_PRIVATE_KEY,
@@ -50,17 +46,17 @@
 # Ports are deliberately non-default and split per environment so dev and
 # prod can run side by side without colliding with each other or with any
 # other service on the same host:
-#   frontend-dev  -> host 3080  (container 3000)
-#   frontend-prod -> host 3081  (container 3000)
-#   frontend-www  -> host 3082  (container 3000)
+#   frontend-dev  -> 10.10.0.2:3080  (container 3000)
+#   frontend-prod -> 10.10.0.2:3081  (container 3000)
+#   frontend-www  -> 10.10.0.2:3082  (container 3000)
 #   db-dev        -> 127.0.0.1:5480  (container 5432, for psql/debugging via ssh only)
 #   db-prod       -> 127.0.0.1:5481  (container 5432, for psql/debugging via ssh only)
 # backend-dev/backend-prod publish no host port at all - the frontend
 # containers are the only public-facing service; they reach their paired
 # backend purely over the internal compose network (see BACKEND_URL below),
 # and src/proxy.ts forwards /api, /oauth2, and /login/oauth2 to it from
-# there. Adjust the host ports here (and the Cloudflare Tunnel config,
-# which lives outside this repo) if they clash with something else already
+# there. Adjust the host ports here (and the NPMplus proxy hosts,
+# which live outside this repo) if they clash with something else already
 # running on the host.
 #
 # frontend-www is the public [www./main](https://www./main) placeholder: a frontend image with
@@ -69,11 +65,11 @@
 # needs no backend or db of its own. deploy.yml's deploy-www job builds and
 # pulls it automatically on a `coming-soon-*` tag push (its own release
 # channel, independent of dev/prod - see the image tag comment below); the
-# Cloudflare Tunnel route pointing at it is still manual, set up once.
+# NPMplus proxy host pointing at it is still manual, set up once.
 
 services:
   backend-dev:
-    image: ghcr.io/hebbie-labs/recur-backend:dev
+    image: ghcr.io/firn-lab/recur-backend:dev
     container_name: recur-backend-dev
     restart: unless-stopped
     environment:
@@ -99,7 +95,7 @@ services:
       - homepage.description=API, kein Web-UI
 
   frontend-dev:
-    image: ghcr.io/hebbie-labs/recur-frontend:dev
+    image: ghcr.io/firn-lab/recur-frontend:dev
     container_name: recur-frontend-dev
     restart: unless-stopped
     environment:
@@ -107,12 +103,9 @@ services:
       NEXT_PUBLIC_API_URL: /api
       BACKEND_URL: http://backend-dev:8080
     ports:
-      - "3080:3000"
+      - "10.10.0.2:3080:3000"
     depends_on:
       - backend-dev
-    networks:
-      - default
-      - tunnel
     labels:
       - homepage.group=Recur
       - homepage.name=Frontend (Dev)
@@ -121,7 +114,7 @@ services:
       - homepage.description=Recur Dev-Frontend
 
   db-dev:
-    image: ghcr.io/hebbie-labs/recur-db:dev
+    image: ghcr.io/firn-lab/recur-db:dev
     container_name: recur-db-dev
     restart: unless-stopped
     environment:
@@ -140,7 +133,7 @@ services:
       - homepage.description=Postgres, kein Web-UI
 
   backend-prod:
-    image: ghcr.io/hebbie-labs/recur-backend:latest
+    image: ghcr.io/firn-lab/recur-backend:latest
     container_name: recur-backend-prod
     restart: unless-stopped
     environment:
@@ -166,7 +159,7 @@ services:
       - homepage.description=API, kein Web-UI
 
   frontend-prod:
-    image: ghcr.io/hebbie-labs/recur-frontend:latest
+    image: ghcr.io/firn-lab/recur-frontend:latest
     container_name: recur-frontend-prod
     restart: unless-stopped
     environment:
@@ -174,12 +167,9 @@ services:
       NEXT_PUBLIC_API_URL: /api
       BACKEND_URL: http://backend-prod:8080
     ports:
-      - "3081:3000"
+      - "10.10.0.2:3081:3000"
     depends_on:
       - backend-prod
-    networks:
-      - default
-      - tunnel
     labels:
       - homepage.group=Recur
       - homepage.name=Frontend (Prod)
@@ -188,7 +178,7 @@ services:
       - homepage.description=Recur Prod-Frontend
 
   db-prod:
-    image: ghcr.io/hebbie-labs/recur-db:latest
+    image: ghcr.io/firn-lab/recur-db:latest
     container_name: recur-db-prod
     restart: unless-stopped
     environment:
@@ -211,27 +201,20 @@ services:
     # `coming-soon-*` tag push (see deploy-www). Independent of :dev/:latest
     # since the underlying app version is moot while COMING_SOON_MODE gates
     # every route before it matters.
-    image: ghcr.io/hebbie-labs/recur-frontend:coming-soon
+    image: ghcr.io/firn-lab/recur-frontend:coming-soon
     container_name: recur-frontend-www
     restart: unless-stopped
     environment:
       HOSTNAME: 0.0.0.0
       COMING_SOON_MODE: "true"
     ports:
-      - "3082:3000"
-    networks:
-      - default
-      - tunnel
+      - "10.10.0.2:3082:3000"
     labels:
       - homepage.group=Recur
       - homepage.name=Coming Soon
       - homepage.icon=nextjs.png
       - homepage.href=https://www.recur.dpdns.org
       - homepage.description=Public Coming-Soon-Seite
-
-networks:
-  tunnel:
-    external: true
 
 volumes:
   recur-db-dev-data:

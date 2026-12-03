@@ -232,11 +232,14 @@ function DatenschutzPage() {
           entgegensteht.
         </p>
         <p>
-          Der Datenverkehr zu unserem Server läuft über Cloudflare (Cloudflare
-          Tunnel). Cloudflare fungiert dabei als Auftragsverarbeiter und kann
-          technische Verbindungsdaten (z.B. IP-Adresse) verarbeiten, um den
-          Datenverkehr an unseren Server weiterzuleiten und vor Missbrauch zu
-          schützen.
+          Der Datenverkehr zu unserem Server läuft über einen gemieteten Server
+          der Contabo GmbH in einem Rechenzentrum in der EU. Contabo fungiert
+          dabei als Auftragsverarbeiter, der Server leitet die Anfragen
+          verschlüsselt an unseren Server weiter. Dabei werden technische
+          Verbindungsdaten (z.B. IP-Adresse, Zeitpunkt und aufgerufene Adresse)
+          in Zugriffsprotokollen gespeichert, um Missbrauch zu erkennen, und
+          nach 14 Tagen gelöscht. Cloudflare stellt nur die Namensauflösung
+          (DNS) bereit, der Datenverkehr selbst läuft nicht über Cloudflare.
         </p>
       </section>
 
