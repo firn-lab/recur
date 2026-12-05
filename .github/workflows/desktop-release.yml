@@ -1,7 +1,5 @@
 name: desktop-release
 
-# Eigener Tag-Präfix: deploy.yml reagiert auf "v*" und "coming-soon-*", ein
-# "desktop-v*"-Tag löst dort nichts aus.
 on:
   push:
     tags: ["desktop-v*"]
