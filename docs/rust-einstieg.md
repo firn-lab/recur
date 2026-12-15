@@ -49,3 +49,14 @@ Im Code: `tests/health.rs`.
 - **`#[sqlx::test]`** legt für jeden Test eine frische DB an und löscht sie danach wieder. Der Test bekommt dafür den Pool als Parameter.
 
 Im Code: `src/db.rs`, `health()` in `src/lib.rs`, `tests/migrations.rs`.
+
+## Eigene Extractors, `Arc` und `RwLock` (Etappe 3)
+
+- **Eigener Extractor:** Ein Typ, der `FromRequestParts` implementiert, darf als Handler-Parameter stehen. Axum ruft `from_request_parts` vor dem Handler auf. Schlägt es fehl (`Err(AppError)`), läuft der Handler gar nicht und der Client bekommt direkt die Fehlerantwort. Genau so schützt `AuthUser` die Routen (Spring: Security-Filter).
+- **`Arc<T>`** ist ein Zeiger mit Referenzzähler, den mehrere Besitzer teilen (auch über Threads hinweg). `AppState` hält den `Authenticator` in einem `Arc`, ein Klon des Zustands kopiert nur den Zeiger.
+- **`RwLock`** erlaubt viele gleichzeitige Leser oder einen einzelnen Schreiber. Der JWKS-Cache wird bei jedem Request gelesen und nur selten neu geschrieben. Die `tokio`-Variante kann man über `.await` hinweg halten.
+- **`Option` und `Result` verketten:** `.ok_or(...)`, `.map_err(...)`, `.filter(...)` formen den einen in den anderen Typ um, ohne `match`. Mit `?` am Ende steigt die Funktion bei `Err` aus.
+- **Closures:** `Config::from_lookup(|name| ...)` bekommt eine Funktion als Argument. Im Betrieb liest sie die Umgebung, im Test ein festes Beispiel.
+
+Im Code: `src/auth.rs`, `src/config.rs`, `tests/common/mod.rs` (Mock-Server mit demselben Axum).
+

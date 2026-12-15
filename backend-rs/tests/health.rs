@@ -1,37 +1,27 @@
 //! Integrationstests für `GET /api/health`.
 
-use axum::{
-    body::Body,
-    http::{Request, StatusCode},
-};
-use http_body_util::BodyExt;
-use sqlx::PgPool;
-use tower::ServiceExt;
+mod common;
 
-/// Ruft `/api/health` direkt am Router auf (`oneshot`, ohne Server und Port)
-/// und gibt Status und Body zurück.
-async fn get_health(pool: PgPool) -> (StatusCode, String) {
-    let response = recur_backend::app(pool)
-        .oneshot(Request::get("/api/health").body(Body::empty()).unwrap())
-        .await
-        .unwrap();
-    let status = response.status();
-    let body = response.into_body().collect().await.unwrap().to_bytes();
-    (status, String::from_utf8(body.to_vec()).unwrap())
-}
+use axum::http::StatusCode;
+use common::{MockClerk, app_pool, get_json};
+use serde_json::json;
+use sqlx::PgPool;
 
 // `sqlx::test` legt pro Test eine eigene leere DB an und gibt einen Pool darauf.
 #[sqlx::test(migrations = false)]
 async fn health_returns_up(pool: PgPool) {
-    let (status, body) = get_health(pool).await;
+    let state = MockClerk::start().await.app_state(app_pool(&pool).await);
+    let (status, body) = get_json(&state, "/api/health", None).await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body, r#"{"status":"UP"}"#);
+    assert_eq!(body, json!({ "status": "UP" }));
 }
 
 #[sqlx::test(migrations = false)]
 async fn health_returns_down_when_db_is_unreachable(pool: PgPool) {
-    pool.close().await;
-    let (status, body) = get_health(pool).await;
+    let app_pool = app_pool(&pool).await;
+    app_pool.close().await;
+    let state = MockClerk::start().await.app_state(app_pool);
+    let (status, body) = get_json(&state, "/api/health", None).await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
-    assert_eq!(body, r#"{"status":"DOWN"}"#);
+    assert_eq!(body, json!({ "status": "DOWN" }));
 }

@@ -36,21 +36,17 @@ function DatenschutzPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li>
             <span className="font-medium text-foreground">Kontodaten:</span>{" "}
-            Vor- und Nachname, E-Mail-Adresse, Passwort (verschlüsselt
-            gespeichert) bei der Registrierung per E-Mail.
-          </li>
-          <li>
-            <span className="font-medium text-foreground">
-              Google-/GitHub-Login (OAuth2):
-            </span>{" "}
-            Falls du dich über Google oder GitHub anmeldest, erhalten wir vom
-            jeweiligen Anbieter deinen Namen, deine E-Mail-Adresse und ggf. dein
-            Profilbild. Name und Profilbild übernehmen wir nur beim Erstellen
-            deines Kontos. Zusätzlich speichern wir die eindeutige Konto-ID, die
-            der Anbieter für dich vergibt, damit wir dein Google-/GitHub-Konto
-            deinem Recur-Konto zuordnen können (auch wenn sich deine
-            E-Mail-Adresse beim Anbieter ändert). Diese Verknüpfung wird
-            zusammen mit deinem Konto gelöscht.
+            Vor- und Nachname, E-Mail-Adresse und ggf. Profilbild. Die Anmeldung
+            läuft ausschliesslich über Google, vermittelt durch unseren
+            Anmeldedienstleister Clerk (siehe Abschnitt "Anmeldung über Clerk
+            und Google"). Beim ersten Login übernehmen wir diese Angaben von
+            Clerk in dein Recur-Konto; Name und E-Mail-Adresse kannst du danach
+            in Recur anpassen, ohne dass sich Google oder Clerk ändern.
+            Zusätzlich speichern wir die eindeutige Konto-ID, die Clerk für dich
+            vergibt, damit wir dich bei jedem Login deinem Recur-Konto zuordnen
+            können. Besteht bereits ein Recur-Konto mit derselben, bestätigten
+            E-Mail-Adresse, wird es mit deiner Anmeldung verknüpft. Diese
+            Verknüpfung wird zusammen mit deinem Konto gelöscht.
           </li>
           <li>
             <span className="font-medium text-foreground">Nutzungsdaten:</span>{" "}
@@ -61,15 +57,11 @@ function DatenschutzPage() {
             <span className="font-medium text-foreground">
               Technische Daten:
             </span>{" "}
-            ein Anmelde-Token (JWT) und ein Sitzungs-Token (Refresh-Token), die
-            beide in für JavaScript nicht zugänglichen Cookies liegen; das
-            Sitzungs-Token stellt automatisch ein neues Anmelde-Token aus,
-            sobald das alte abläuft - so bleibst du bis zu 30 Tage eingeloggt,
-            ohne dich erneut anmelden zu müssen. Zu jeder solchen Sitzung
-            speichern wir zudem die IP-Adresse und den User-Agent
-            (Browser/Gerät) des jeweiligen Geräts; das ermöglicht künftig eine
-            Übersicht deiner aktiven Sitzungen. Meldest du dich ab, wird die
-            zugehörige Sitzung serverseitig ungültig gemacht.
+            Nach der Anmeldung stellt Clerk ein kurzlebiges Sitzungs-Token aus,
+            das dein Browser bei jeder Anfrage an unseren Server mitsendet,
+            damit wir dich erkennen. Wir speichern weder dieses Token noch die
+            IP-Adresse oder den User-Agent deiner Sitzungen in unserer
+            Datenbank; die Sitzungen verwaltet Clerk.
           </li>
           <li>
             <span className="font-medium text-foreground">
@@ -181,21 +173,26 @@ function DatenschutzPage() {
         <p>
           Die Verarbeitung erfolgt zur Erfüllung des Nutzungsvertrags
           (Bereitstellung des Dienstes) sowie, im Fall des Google-Logins, auf
-          Basis deiner Einwilligung gegenüber Google und uns.
+          Basis deiner Einwilligung gegenüber Google, Clerk und uns.
         </p>
       </section>
 
       <section className="flex flex-col gap-2">
         <h2 className="text-base font-semibold text-foreground">
-          Google / GitHub OAuth2 / Drittanbieter
+          Anmeldung über Clerk und Google
         </h2>
         <p>
-          Wenn du dich mit Google oder GitHub anmeldest, gelten zusätzlich die
-          Datenschutzbestimmungen des jeweiligen Anbieters. Wir erhalten vom
-          Anbieter nur die für die Anmeldung notwendigen Profildaten (inkl. der
-          Konto-ID, siehe oben) und geben keine eigenen Daten an den Anbieter
-          weiter, ausser den für den Login-Flow technisch erforderlichen
-          Informationen.
+          Die Anmeldung wird von Clerk (Clerk, Inc., USA) als
+          Auftragsverarbeiter betrieben und läuft über dein Google-Konto. Dabei
+          verarbeiten Clerk und Google deine E-Mail-Adresse, deinen Namen, ggf.
+          dein Profilbild sowie technische Verbindungs- und Geräteangaben (z.B.
+          IP-Adresse, Browser) deiner Sitzungen. Weil Clerk seinen Sitz in den
+          USA hat, können diese Daten ausserhalb der Schweiz/EU verarbeitet
+          werden. Es gelten zusätzlich die Datenschutzbestimmungen von Clerk und
+          Google. Wir erhalten von Clerk nur die für dein Recur-Konto nötigen
+          Angaben (siehe "Kontodaten") und geben keine Aufgabendaten an Clerk
+          oder Google weiter. Löschst du dein Konto, löschen wir auch deinen
+          Eintrag bei Clerk.
         </p>
       </section>
 
@@ -206,9 +203,8 @@ function DatenschutzPage() {
         <p>
           Die Desktop-App zeigt dieselbe Recur-Oberfläche wie der Browser, es
           werden also dieselben Daten verarbeitet wie oben beschrieben. Die
-          Anmeldung mit Google oder GitHub läuft in deinem Standardbrowser, die
-          Sitzungs-Cookies liegen danach lokal im Profilordner der App und sind
-          mit Schlüsseln deines Windows-Kontos verschlüsselt.
+          Sitzungs-Cookies liegen lokal im Profilordner der App und sind mit
+          Schlüsseln deines Windows-Kontos verschlüsselt.
         </p>
         <p>
           Beim Start prüft die App bei GitHub, ob eine neuere Version
@@ -256,44 +252,22 @@ function DatenschutzPage() {
             gültig).
           </li>
           <li>
-            <span className="font-medium text-foreground">JSESSIONID:</span>{" "}
-            wird beim Login über Google gesetzt, um den Anmeldevorgang (OAuth2)
-            durchzuführen; er wird von unserem Server nach Abschluss des Logins
-            nicht mehr für die eigentliche Nutzung der App benötigt (diese läuft
-            über das Anmelde-Token) und verfällt mit dem Ende der
-            Browser-Sitzung.
+            <span className="font-medium text-foreground">__session:</span> hält
+            dein kurzlebiges Anmelde-Token von Clerk für die Dauer deiner
+            Sitzung. Es wird von Clerk gesetzt und nur an unseren Server und an
+            Clerk übermittelt.
           </li>
           <li>
-            <span className="font-medium text-foreground">access_token:</span>{" "}
-            hält dein Anmelde-Token für die Dauer deiner Sitzung (30 Minuten,
-            wird bei Aktivität automatisch erneuert, siehe "Technische Daten"
-            oben). Für JavaScript nicht auslesbar (HttpOnly) und nur an unseren
-            Server, nicht an Dritte, übermittelt.
+            <span className="font-medium text-foreground">__client_uat:</span>{" "}
+            teilt der App mit, ob du angemeldet bist (Zeitstempel der letzten
+            Anmeldung). Wird von Clerk gesetzt und enthält keine
+            personenbezogenen Daten.
           </li>
           <li>
-            <span className="font-medium text-foreground">refresh_token:</span>{" "}
-            hält dich bis zu 30 Tage eingeloggt, ohne dass du dich erneut
-            anmelden musst (siehe "Technische Daten" oben). Für JavaScript nicht
-            auslesbar (HttpOnly) und nur an unseren Server, nicht an Dritte,
-            übermittelt.
-          </li>
-          <li>
-            <span className="font-medium text-foreground">
-              oauth_link_pending:
-            </span>{" "}
-            wird nur gesetzt, wenn du dich über Google oder GitHub anmeldest und
-            bereits ein Recur-Konto mit derselben E-Mail-Adresse existiert. Es
-            merkt sich für höchstens 10 Minuten, welches Anbieter-Konto mit
-            deinem Recur-Konto verknüpft werden soll, bis du die Verknüpfung
-            bestätigst oder ablehnst. Für JavaScript nicht auslesbar (HttpOnly)
-            und nur an unseren Server übermittelt.
-          </li>
-          <li>
-            <span className="font-medium text-foreground">XSRF-TOKEN:</span> ein
-            zufälliger Sicherheits-Wert, der Angriffe verhindert, bei denen eine
-            andere Website in deinem Namen Aktionen in Recur auslösen würde
-            (CSRF-Schutz). Enthält keine personenbezogenen Daten und wird nur an
-            unseren Server übermittelt.
+            <span className="font-medium text-foreground">__client:</span> hält
+            deine Anmeldung bei Clerk (Sitzungs-Token von Clerk). Es wird von
+            Clerk selbst gesetzt, nur an Clerk übermittelt und ist für
+            JavaScript nicht auslesbar (HttpOnly).
           </li>
         </ul>
       </section>

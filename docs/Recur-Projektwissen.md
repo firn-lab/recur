@@ -80,9 +80,9 @@ _Stand: 2026-10-02 · Quelle: 74 Chats, 105 Code-Sessions_
 
 ## Scope (MVP, Stand 2026-12-15)
 - **Zweck:** Habit-Tracker für wiederkehrende Aufgaben mit Fortschritt, schlank und mobil, öffentliches Produkt für einzelne Nutzer. Abgrenzung zu Vikunja: echte Habits mit Rhythmus und Fortschritt.
-- **Im MVP:** Habits mit Fortschritt, Web-Push-Erinnerungen, Archiv, Kalender, Google-Login über Clerk (noch zu prüfen), Web + PWA, Legal-Seiten.
+- **Im MVP:** Habits mit Fortschritt, Web-Push-Erinnerungen, Archiv, Kalender, Login mit Google oder E-Mail/Passwort über Clerk, Web + PWA, Legal-Seiten.
 - **Später:** Gruppen/Projekte, Favoriten, Gravatar und Profilbild-Upload.
-- **Gestrichen:** E-Mail-Versand, E-Mail/Passwort-Login, Konto-Verknüpfen (#236), Desktop-App.
+- **Gestrichen:** eigener E-Mail-Versand (Clerk versendet seine Mails selbst), eigener E-Mail/Passwort-Login im Backend (läuft über Clerk), Konto-Verknüpfen (#236), Desktop-App.
 - **Offen:** Clerk mit Spring-Token-Prüfung und Prod-Domain, Umgang mit bestehenden LOCAL-Konten. Details: `scope/Recur-Scope-MVP.md`.
 
 ## Offene Punkte

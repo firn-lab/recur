@@ -2,7 +2,7 @@
 
 Rust-Neuschreibung des Recur-Backends mit [Axum](https://docs.rs/axum) (Issue #296). Das Spring-Backend in `backend/` bleibt bis zum Cutover (Etappe 8) bestehen.
 
-Stand: **Etappe 2 (Datenbank)**. Es gibt `GET /api/health` (prüft auch die DB), den Pool und die Migrationen.
+Stand: **Etappe 3 (Auth)**. Endpunkte: `GET /api/health` (prüft auch die DB) und `GET /api/auth/me` (geschützt, Clerk-Token).
 
 ## Aufbau
 
@@ -11,9 +11,14 @@ Stand: **Etappe 2 (Datenbank)**. Es gibt `GET /api/health` (prüft auch die DB),
 | `src/main.rs` | Startpunkt: Env lesen, Logging einrichten, Server starten, sauber beenden |
 | `src/lib.rs` | `app(pool)` baut den Router, hier kommen alle Routen und Handler hin |
 | `src/db.rs` | DB-Pool (`search_path=data`) und `migrate()` |
+| `src/config.rs` | Konfiguration aus Env (`Config::from_env`) |
+| `src/auth.rs` | Token-Prüfung (JWKS, Claims) und der Extractor `AuthUser` |
+| `src/clerk.rs` | Clerk Backend API (User-Daten beim ersten Login) |
+| `src/users.rs` | `app_user`: suchen, per E-Mail verknüpfen, anlegen; `GET /api/auth/me` |
+| `src/error.rs` | `AppError` → einheitliche JSON-Fehlerantwort |
 | `migrations/` | SQL-Migrationen (sqlx), laufen beim Start |
 | `.sqlx/` | Cache für die `query!`-Makros, einchecken |
-| `tests/` | Integrationstests (brauchen Postgres), `fixtures/legacy_schema.sql` = altes Hibernate-Schema |
+| `tests/` | Integrationstests (brauchen Postgres). `common/` = Mock-Clerk, `fixtures/` = Legacy-Schema und Test-Schlüssel (nur für Tests) |
 | `Dockerfile` | Mehrstufiger Build (`rust:1-slim` → `debian:bookworm-slim`) |
 
 Einstieg in die Rust-Konzepte: [`docs/rust-einstieg.md`](../docs/rust-einstieg.md).
@@ -23,7 +28,7 @@ Einstieg in die Rust-Konzepte: [`docs/rust-einstieg.md`](../docs/rust-einstieg.m
 Voraussetzungen: Rust (`rustup`, aktuelle stable-Version) und eine laufende Postgres-DB (`docker compose up -d db` im Repo-Root, Port 5436).
 
 ```sh
-cp .env.example .env       # DATABASE_URL anpassen, falls nötig
+cp .env.example .env       # DATABASE_URL und CLERK_* eintragen
 cargo run                  # Server auf http://localhost:8080, migriert die DB beim Start
 curl localhost:8080/api/health   # {"status":"UP"}
 ```
@@ -64,7 +69,14 @@ docker run --rm -p 8080:8080 recur-backend-rs
 | Variable | Default | Bedeutung |
 | --- | --- | --- |
 | `DATABASE_URL` | – (Pflicht) | `postgres://user:pass@host:5432/recur`. Für `query!`/`sqlx`-CLI zusätzlich `?options=-csearch_path%3Ddata` anhängen |
+| `CLERK_ISSUER` | – (Pflicht) | Frontend-API-URL der Clerk-Instanz (`iss` der Tokens). Das JWKS wird von `<issuer>/.well-known/jwks.json` geladen |
+| `CLERK_AUTHORIZED_PARTIES` | – (Pflicht) | Erlaubte Frontend-Origins (`azp`), kommagetrennt |
+| `CLERK_SECRET_KEY` | – (Pflicht) | Secret-Key für die Clerk Backend API (nie committen) |
 | `PORT` | `8080` | Port des Servers |
 | `RUST_LOG` | `info` | Log-Level, z. B. `debug` oder `recur_backend=debug,tower_http=debug` |
+
+## Auth (Clerk)
+
+Alle geschützten Routen erwarten `Authorization: Bearer <Clerk-Session-Token>`. Es gibt keine Cookies und kein CSRF. Ein Handler wird geschützt, indem er `AuthUser(user): AuthUser` als Parameter nimmt (siehe `users::me`). Beim ersten Login holt das Backend die Profildaten von Clerk: Eine bestehende Zeile mit gleicher, verifizierter E-Mail (`email_verified = true`) bekommt die `clerk_user_id`, sonst wird ein neuer User angelegt.
 
 Lokal wird eine `.env` im Ordner `backend-rs/` gelesen (nicht committen).
