@@ -17,8 +17,8 @@ Clerk.
 
 ## Stack
 
-- `backend-rs/` — Rust, Axum, sqlx (Postgres), Clerk token verification, web
-  push. See [`backend-rs/README.md`](backend-rs/README.md).
+- `backend/` — Rust, Axum, sqlx (Postgres), Clerk token verification, web
+  push. See [`backend/README.md`](backend/README.md).
 - `frontend/` — React + TypeScript, Next.js (App Router), Formik + Yup,
   shadcn UI primitives. See [`frontend/README.md`](frontend/README.md).
 - `database/` — Postgres via Docker.
@@ -36,9 +36,9 @@ Prerequisites: Rust (stable), Node.js with `yarn`, Docker, a Clerk application.
    ```
    Postgres runs on host port **5436** (not 5432).
 
-2. **Backend**: in `backend-rs/`, copy `.env.example` to `.env` and fill in
+2. **Backend**: in `backend/`, copy `.env.example` to `.env` and fill in
    `DATABASE_URL` and the Clerk values (see
-   [`backend-rs/README.md`](backend-rs/README.md) for the full list), then
+   [`backend/README.md`](backend/README.md) for the full list), then
    ```bash
    cargo run
    ```

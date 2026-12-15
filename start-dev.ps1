@@ -25,7 +25,7 @@ Write-Host "Waiting for services to start..." -ForegroundColor Yellow
 Start-Sleep -Seconds 5
 
 Write-Host "Starte Backend" -ForegroundColor Cyan
-Set-Location "backend-rs"
+Set-Location "backend"
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "cargo run"
 Set-Location ..
 

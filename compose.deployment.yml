@@ -1,6 +1,6 @@
 # Komodo-Stack "recur" auf dem Homeserver: baut aus dem main-Branch, Deploy per GitHub-Push-Webhook.
 # Öffentlich unter https://www.recur.dpdns.org über NPMplus auf dem VPS (firn-lab/homelab), der das Frontend
-# über WireGuard auf 10.10.0.2:3081 erreicht. Backend (Rust/Axum, `backend-rs/`) und DB sind nur intern bzw.
+# über WireGuard auf 10.10.0.2:3081 erreicht. Backend (Rust/Axum, `backend/`) und DB sind nur intern bzw.
 # per SSH-Tunnel erreichbar, das Frontend leitet /api an backend weiter (src/proxy.ts).
 # Die Anmeldung läuft über Clerk (Dev-Instanz). Das Backend prüft nur Clerk-Tokens und kennt keine Passwörter.
 #
@@ -13,7 +13,7 @@
 # Optional (leer = Web-Push aus): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY
 services:
   backend:
-    build: ./backend-rs
+    build: ./backend
     container_name: recur-backend
     restart: unless-stopped
     environment:

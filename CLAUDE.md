@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Recur — a full-stack habit/task tracker. Backend: Rust / Axum (`backend-rs/`, rewritten from Spring Boot in #296). Frontend: React + TypeScript + Next.js (`frontend/`). Sign-in via Clerk. Postgres via Docker (`database/`).
+Recur — a full-stack habit/task tracker. Backend: Rust / Axum (`backend/`, rewritten from Spring Boot in #296). Frontend: React + TypeScript + Next.js (`frontend/`). Sign-in via Clerk. Postgres via Docker (`database/`).
 
 ## Commands
 
@@ -17,11 +17,11 @@ Frontend (`frontend/`, package manager is **yarn**):
 - `yarn format` / `yarn format:check` — Prettier (default config, `.prettierrc.json`); not yet applied repo-wide, so `format:check` reports existing files
 - No test script or test framework exists in the frontend.
 
-Backend (`backend-rs/`, Cargo; needs `DATABASE_URL` and Clerk values in `backend-rs/.env`, see `.env.example`):
+Backend (`backend/`, Cargo; needs `DATABASE_URL` and Clerk values in `backend/.env`, see `.env.example`):
 
 - `cargo run` — run on port 8080, migrates the DB at startup
 - `cargo test` — integration tests need Postgres reachable (`docker compose up -d db`), `#[sqlx::test]` creates one throwaway database per test; Clerk is mocked
-- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` — what CI checks (`.github/workflows/backend-rs.yml`)
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` — what CI checks (`.github/workflows/backend.yml`)
 - `scripts/prepare-sqlx.sh` — regenerate the `.sqlx/` cache after changing a `query!` or a migration (against a fresh DB, like CI). Commit the result
 - Rust concepts used in the code are explained in [`docs/rust-einstieg.md`](docs/rust-einstieg.md)
 
@@ -29,7 +29,7 @@ Full stack locally: `./start-dev.ps1` (Windows) starts Docker, backend (`cargo r
 
 ## Architecture
 
-**Backend** (`backend-rs/`) is one Rust crate: `lib.rs` builds the Axum router (so tests call it without a port), `main.rs` only starts the server. Files are grouped by topic (`tasks/`, `users.rs`, `notification_settings.rs`, `push.rs`, `subscriptions.rs`, `reminders.rs`, `auth.rs`, `clerk.rs`); the file table lives in [`backend-rs/README.md`](backend-rs/README.md). Handlers return `Result<_, AppError>` (`error.rs`), request extractors are `AppJson`/`AppPath`/`AppQuery` (`extract.rs`) so rejections use the same JSON error body. SQL uses sqlx `query!`/`query_as!` (checked at compile time, offline cache in `.sqlx/`, never edit it by hand). All tables live in schema `data` (every connection sets `search_path=data`, no `data.` prefix in SQL). Migrations in `backend-rs/migrations/` run at startup and must stay idempotent-safe against the old Hibernate schema; never edit an applied migration, add a new one. Every public item needs a doc comment (`#![warn(missing_docs)]`). Code comments and docs of the backend are in German.
+**Backend** (`backend/`) is one Rust crate: `lib.rs` builds the Axum router (so tests call it without a port), `main.rs` only starts the server. Files are grouped by topic (`tasks/`, `users.rs`, `notification_settings.rs`, `push.rs`, `subscriptions.rs`, `reminders.rs`, `auth.rs`, `clerk.rs`); the file table lives in [`backend/README.md`](backend/README.md). Handlers return `Result<_, AppError>` (`error.rs`), request extractors are `AppJson`/`AppPath`/`AppQuery` (`extract.rs`) so rejections use the same JSON error body. SQL uses sqlx `query!`/`query_as!` (checked at compile time, offline cache in `.sqlx/`, never edit it by hand). All tables live in schema `data` (every connection sets `search_path=data`, no `data.` prefix in SQL). Migrations in `backend/migrations/` run at startup and must stay idempotent-safe against the old Hibernate schema; never edit an applied migration, add a new one. Every public item needs a doc comment (`#![warn(missing_docs)]`). Code comments and docs of the backend are in German.
 
 Auth is Clerk only: the frontend sends the session token as `Authorization: Bearer`, `AuthUser` (extractor in `auth.rs`) verifies RS256 signature via JWKS, `iss` and `azp`, and resolves the user by `clerk_user_id`. On the first request the profile comes from the Clerk Backend API; an existing row with the same *verified* email is linked. There are no cookies, no CSRF and no passwords in the database. All task queries are scoped to the authenticated user. Progress is never stored: it is derived from `task_completion` per response (`tasks/progress.rs`). Deleting an account deletes the DB data in one transaction, then the Clerk user (Clerk failure -> 503, a retry finishes it).
 
@@ -43,7 +43,7 @@ For which folder a given piece of code (frontend or backend) belongs in, see the
 
 ## Environment
 
-Postgres runs on host port **5436** (not 5432) — see `docker-compose.yml`. Required env vars: backend `backend-rs/.env` needs `DATABASE_URL`, `CLERK_ISSUER`, `CLERK_SECRET_KEY`, `CLERK_AUTHORIZED_PARTIES` (optional: `VAPID_*`, `PORT`); frontend `.env.local` needs `NEXT_PUBLIC_API_URL` (`/api`), `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`. Never print or commit these values. Production runs via `compose.deployment.yml` (Komodo), which builds `backend-rs/` and `frontend/` from the main branch; the Clerk dev instance is used there until a production domain exists.
+Postgres runs on host port **5436** (not 5432) — see `docker-compose.yml`. Required env vars: backend `backend/.env` needs `DATABASE_URL`, `CLERK_ISSUER`, `CLERK_SECRET_KEY`, `CLERK_AUTHORIZED_PARTIES` (optional: `VAPID_*`, `PORT`); frontend `.env.local` needs `NEXT_PUBLIC_API_URL` (`/api`), `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`. Never print or commit these values. Production runs via `compose.deployment.yml` (Komodo), which builds `backend/` and `frontend/` from the main branch; the Clerk dev instance is used there until a production domain exists.
 
 ## Known issues
 

@@ -13,20 +13,20 @@ Postgres directly — everything goes through the API. See the root
 [`README.md`](../README.md) for how to run them locally.
 
 ```
-frontend (Next.js, :3000)  --/api-->  backend-rs (Rust/Axum, :8080)  -->  Postgres (:5436)
+frontend (Next.js, :3000)  --/api-->  backend (Rust/Axum, :8080)  -->  Postgres (:5436)
         |                                  |
         +---- Clerk (sign-in UI) ----------+---- Clerk (JWKS, Backend API)
 ```
 
 ## Backend
 
-`backend-rs/` is a single Rust crate (library plus `main.rs`). The library
+`backend/` is a single Rust crate (library plus `main.rs`). The library
 builds the Axum router (`lib.rs`), so integration tests can call it without
 opening a port. Files are grouped by topic, not by layer: `tasks/` (handlers,
 models, progress calculation, SQL), `users.rs`, `notification_settings.rs`,
 `subscriptions.rs` + `push.rs` + `reminders.rs` (web push and scheduler),
 `auth.rs` + `clerk.rs` (token verification, Clerk Backend API). See
-[`backend-rs/README.md`](../backend-rs/README.md) for the full file table, env
+[`backend/README.md`](../backend/README.md) for the full file table, env
 vars and endpoints, and [`rust-einstieg.md`](rust-einstieg.md) for an
 introduction to the Rust concepts used.
 
@@ -36,7 +36,7 @@ introduction to the Rust concepts used.
 `clerk_user_id`. There are no cookies and no CSRF handling. Every `task`
 query is scoped to that user — there is no cross-user query path.
 
-**Schema** is managed by sqlx migrations (`backend-rs/migrations/`), applied
+**Schema** is managed by sqlx migrations (`backend/migrations/`), applied
 at startup. The baseline is idempotent, so it also runs against the database
 that Hibernate created before the Rust rewrite. SQL is checked at compile
 time (`query!`, offline cache in `.sqlx/`).
@@ -89,7 +89,7 @@ called out as such rather than silently ignored.
 | `components/pages/` | The actual page implementation rendered by the matching `page.tsx`. |
 | `components/ui/` | shadcn/ui primitives — kept as generated, not hand-extended. |
 
-### Backend (`backend-rs/`)
+### Backend (`backend/`)
 
 | Path | What belongs there |
 | --- | --- |
@@ -140,7 +140,7 @@ stays flat at the folder root instead of getting a single-file subfolder.
 
 ## Further reading
 
-- [`backend-rs/README.md`](../backend-rs/README.md) — backend setup, env vars,
+- [`backend/README.md`](../backend/README.md) — backend setup, env vars,
   endpoints, tests.
 - [`docs/rust-einstieg.md`](rust-einstieg.md) — Rust concepts used in the backend.
 - [`docs/rust-cutover-checklist.md`](rust-cutover-checklist.md) — checklist for

@@ -17,7 +17,7 @@ Requests come in by email to the contact address listed in the Datenschutzerklä
 
 ## 2. Deletion requests
 
-A user's data lives across these tables (see `backend-rs/migrations/0001_baseline.sql`):
+A user's data lives across these tables (see `backend/migrations/0001_baseline.sql`):
 
 - `app_user` — the account itself (email, name, `clerk_user_id`). Passwords live at Clerk, not in the database.
 - `task` — owned by the user, with child rows in `task_completion`, `task_reminder_override` and `notification_log`.

@@ -1,18 +1,18 @@
-name: backend-rs
+name: backend
 
 on:
   push:
     branches: [dev, main]
-    paths: ["backend-rs/**", ".github/workflows/backend-rs.yml"]
+    paths: ["backend/**", ".github/workflows/backend.yml"]
   pull_request:
-    paths: ["backend-rs/**", ".github/workflows/backend-rs.yml"]
+    paths: ["backend/**", ".github/workflows/backend.yml"]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: backend-rs
+        working-directory: backend
     env:
       # Doku-Warnungen (z. B. fehlende Doc-Comments, kaputte Links) brechen den Build.
       RUSTDOCFLAGS: -D warnings
@@ -37,7 +37,7 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: backend-rs
+          workspaces: backend
       - run: cargo install sqlx-cli --no-default-features --features postgres,rustls --locked
       - name: Apply migrations
         run: |
@@ -51,4 +51,4 @@ jobs:
       - run: cargo test --locked
       - run: cargo build --release --locked
       - name: Docker image builds
-        run: docker build -t recur-backend-rs backend-rs
+        run: docker build -t recur-backend backend

@@ -1,6 +1,6 @@
-# Rust-Einstieg anhand von `backend-rs`
+# Rust-Einstieg anhand von `backend`
 
-Kurze Erklärung der Konzepte, die im Code von `backend-rs/` vorkommen. Wächst mit jeder Etappe von #296.
+Kurze Erklärung der Konzepte, die im Code von `backend/` vorkommen. Wächst mit jeder Etappe von #296.
 
 ## Ownership und Borrowing
 
@@ -96,7 +96,7 @@ Im Code: `src/push.rs`, `src/reminders.rs`, `src/subscriptions.rs`, `tests/push.
 
 ## Vergleichstest gegen ein zweites Backend (Etappe 7, entfernt in Etappe 8)
 
-Der Test `tests/compare.rs` (PR #307, Git-Historie) verglich Rust mit dem alten Spring-Backend. Die Ergebnisse stehen im `backend-rs/README.md`. Er zeigte einige Rust-Muster, die auch anderswo nützlich sind:
+Der Test `tests/compare.rs` (PR #307, Git-Historie) verglich Rust mit dem alten Spring-Backend. Die Ergebnisse stehen im `backend/README.md`. Er zeigte einige Rust-Muster, die auch anderswo nützlich sind:
 
 - **`#[ignore]`** nimmt einen Test aus dem normalen `cargo test` heraus. Er läuft nur mit `cargo test -- --ignored`. Sinnvoll für Tests, die langsam sind oder externe Werkzeuge brauchen.
 - **Prozess starten:** `std::process::Command` startet ein Programm als Kindprozess. `Child` wird in einem Struct mit `Drop` verpackt, das den Prozess beendet. So bleibt auch nach einem fehlgeschlagenen Test nichts im Hintergrund.

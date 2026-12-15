@@ -1,6 +1,6 @@
-# backend-rs
+# backend
 
-Rust-Neuschreibung des Recur-Backends mit [Axum](https://docs.rs/axum) (Issue #296). Es ersetzt das frühere Spring-Backend (`backend/`, entfernt, die Historie liegt in Git).
+Rust-Neuschreibung des Recur-Backends mit [Axum](https://docs.rs/axum) (Issue #296). Es ersetzt das frühere Spring-Backend. Der Ordner hieß bis zum Cutover `backend-rs/`, das Spring-Backend lag in `backend/` (entfernt, die Historie liegt in Git).
 
 Endpunkte: `GET /api/health`, `/api/auth/me` (inkl. Notification-Settings), `/api/task`, `/api/push` (siehe unten). Alles ausser `health` braucht ein Clerk-Token. Dazu läuft der Erinnerungs-Scheduler im Hintergrund.
 
@@ -51,7 +51,7 @@ curl localhost:8080/api/health   # {"status":"UP"}
 
 ## Tests und Prüfungen
 
-Das macht auch die CI (`.github/workflows/backend-rs.yml`):
+Das macht auch die CI (`.github/workflows/backend.yml`):
 
 ```sh
 cargo fmt --check
@@ -76,8 +76,8 @@ Vor dem Cutover lief ein Vergleichstest (`tests/compare.rs`, inzwischen mit dem 
 ## Docker
 
 ```sh
-docker build -t recur-backend-rs backend-rs
-docker run --rm -p 8080:8080 recur-backend-rs
+docker build -t recur-backend backend
+docker run --rm -p 8080:8080 recur-backend
 ```
 
 Die CI baut das Image bei jeder Änderung (ohne Push), damit ein kaputtes Dockerfile früh auffällt.
@@ -140,4 +140,4 @@ Nur eigene, persönliche Tasks. Gruppen/Projekte (Phase 2) gibt es nicht, die Gr
 
 Alle geschützten Routen erwarten `Authorization: Bearer <Clerk-Session-Token>`. Es gibt keine Cookies und kein CSRF. Ein Handler wird geschützt, indem er `AuthUser(user): AuthUser` als Parameter nimmt (siehe `users::me`). Beim ersten Login holt das Backend die Profildaten von Clerk: Eine bestehende Zeile mit gleicher, verifizierter E-Mail (`email_verified = true`) bekommt die `clerk_user_id`, sonst wird ein neuer User angelegt.
 
-Lokal wird eine `.env` im Ordner `backend-rs/` gelesen (nicht committen).
+Lokal wird eine `.env` im Ordner `backend/` gelesen (nicht committen).

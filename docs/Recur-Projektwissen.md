@@ -25,7 +25,7 @@ _Stand: 2026-10-02 · Quelle: 74 Chats, 105 Code-Sessions_
   - PR #258: Docker-Config auf dem geteilten self-hosted Runner isoliert.
 
 ## Stack & Architektur
-- **Repo:** monorepo-artig, aber flach: `backend-rs/`, `frontend/`, `database/`, `docs/`. Branches `main` (Prod) und `dev` (Integration), PRs gehen auf `dev`. Repo ursprünglich `lelelon225/recur`, dann `hebbie-labs/recur`, laut Projektangabe heute `firn-lab/recur`.
+- **Repo:** monorepo-artig, aber flach: `backend/`, `frontend/`, `database/`, `docs/`. Branches `main` (Prod) und `dev` (Integration), PRs gehen auf `dev`. Repo ursprünglich `lelelon225/recur`, dann `hebbie-labs/recur`, laut Projektangabe heute `firn-lab/recur`.
 - **Frontend:**
   - Next.js App Router (`src/app`, Route Group `(app)` für geschützte Seiten, `src/proxy.ts` für die Proxy-Route `/api`), Build mit `output: "standalone"`.
   - React 19 + TypeScript, Yarn Classic 1.22. Für einmalige CLIs `npx`, kein `yarn dlx`.
@@ -33,15 +33,15 @@ _Stand: 2026-10-02 · Quelle: 74 Chats, 105 Code-Sessions_
   - UI: shadcn/ui mit `style: "base-nova"` (Base UI als Primitives), `baseColor: neutral`, lucide-Icons, Tokens in `globals.css`, `cn()` aus `src/lib/utils.ts`. Alias `@` → `src` muss auch in der Root-`tsconfig.json` stehen, sonst legt die shadcn-CLI einen echten `@`-Ordner an.
   - Bibliotheken: Formik + Yup, Sonner (Toasts, `showErrorToast`), `react-error-boundary`, PWA via `@ducanh2912/next-pwa`.
   - Struktur nach Atomic Design (`components/atoms|molecules|organisms|templates|pages`, `ui/` vendored), daneben `hooks/`, `constants/` (z.B. `taskOptions`), `services/` (`taskService.ts`, `authService.ts`), Contexts (`TasksContext`, `AuthContext`).
-- **Backend (Rust/Axum, `backend-rs/`, seit #296; das frühere Spring-Backend ist entfernt, die Historie liegt in Git):**
-  - Axum 0.8, tokio, sqlx 0.9 mit `query!`-Makros und eingechecktem `.sqlx/`-Cache, Migrationen in `backend-rs/migrations/` (laufen beim Start, die Baseline ist idempotent und läuft auch auf dem alten Hibernate-Schema).
+- **Backend (Rust/Axum, `backend/`, seit #296; das frühere Spring-Backend ist entfernt, die Historie liegt in Git):**
+  - Axum 0.8, tokio, sqlx 0.9 mit `query!`-Makros und eingechecktem `.sqlx/`-Cache, Migrationen in `backend/migrations/` (laufen beim Start, die Baseline ist idempotent und läuft auch auf dem alten Hibernate-Schema).
   - Auth über Clerk: Bearer-Token (RS256, JWKS-Cache), `azp`-Prüfung, beim ersten Login Profil von der Clerk Backend API und Verknüpfung bestehender Konten per verifizierter E-Mail. Konto löschen: DB-Transaktion, danach Clerk-User.
   - Web-Push (`web-push-native`, VAPID) mit Scheduler als tokio-Task (alle 15 Minuten, Advisory-Lock). E-Mail-Versand gibt es nicht mehr.
   - Tabellen: `app_user`, `task`, `task_completion`, `task_reminder_override`, `notification_settings`, `push_subscription`, `notification_log`. Gruppen und Projekte sind im MVP nicht mehr im Backend.
-  - Tests: Integrationstests mit Mock-Clerk und echtem Postgres (`cargo test`), siehe `backend-rs/README.md`. Einstieg in Rust: `docs/rust-einstieg.md`.
+  - Tests: Integrationstests mit Mock-Clerk und echtem Postgres (`cargo test`), siehe `backend/README.md`. Einstieg in Rust: `docs/rust-einstieg.md`.
 - **Datenbank:** PostgreSQL 16 (alpine) im Docker-Container. Lokal auf Port 5436, DB `recur`, Schema `data`. Seed über `create.sql` und CSV mit `COPY`. Auf dem Server ist die Dev-DB nur unter `127.0.0.1:5480` erreichbar.
-- **Lokal:** `docker compose up -d db`, dann `cargo run` in `backend-rs/` (Port 8080) und `yarn dev`. `docker compose down -v` setzt die Volumes zurück.
-- **Env-Variablen** (Werte in `backend-rs/.env` bzw. im Komodo-Stack, nicht hier): Backend `DATABASE_URL`, `PORT`, `CLERK_ISSUER`, `CLERK_SECRET_KEY`, `CLERK_AUTHORIZED_PARTIES`, `VAPID_PUBLIC_KEY/PRIVATE_KEY` (je Umgebung ein eigenes Paar, leer = Push aus). Frontend `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (Build-Arg), `CLERK_SECRET_KEY`.
+- **Lokal:** `docker compose up -d db`, dann `cargo run` in `backend/` (Port 8080) und `yarn dev`. `docker compose down -v` setzt die Volumes zurück.
+- **Env-Variablen** (Werte in `backend/.env` bzw. im Komodo-Stack, nicht hier): Backend `DATABASE_URL`, `PORT`, `CLERK_ISSUER`, `CLERK_SECRET_KEY`, `CLERK_AUTHORIZED_PARTIES`, `VAPID_PUBLIC_KEY/PRIVATE_KEY` (je Umgebung ein eigenes Paar, leer = Push aus). Frontend `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (Build-Arg), `CLERK_SECRET_KEY`.
 - **Deployment:**
   - `.github/workflows/deploy.yml`: Der `build`-Job läuft auf `ubuntu-latest` und pusht die Images nach GHCR. Die Jobs `deploy-dev`, `deploy-prod` und `deploy-www` laufen auf dem self-hosted Runner (`homelab`), den mehrere Repos teilen.
   - Push auf `dev` → dev-Umgebung, Tag `v*` bzw. `main` → prod.
