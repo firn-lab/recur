@@ -35,7 +35,7 @@ function VerifyEmailPage() {
   const isVerified = status === "verified";
 
   return (
-    <div className="flex min-h-svh w-full flex-col items-center justify-center gap-6 bg-background px-4 py-8">
+    <div className="flex min-h-svh w-full flex-col items-center justify-center gap-6 px-4 py-8">
       <Card className="w-full max-w-sm border-none shadow-lg">
         <CardHeader className="flex flex-col items-center gap-3 text-center pb-2">
           <div
