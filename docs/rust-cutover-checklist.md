@@ -4,7 +4,7 @@ Manuelle Prüfung im Browser, bevor das Spring-Backend ersetzt wird (#296, Etapp
 
 ## Vorbereitung
 
-- [ ] `pg_dump -s` von Prod in eine Scratch-DB einspielen, Rust-Migrationen laufen lassen (`cargo run` oder Test), Schema mit dem Rust-Schema vergleichen und Unterschiede erklären
+- [x] `pg_dump -s` von Prod in eine Scratch-DB eingespielt (Dump vom 15.12.2026): Migrationen 0001 bis 0005 laufen durch. Dabei gefunden: Alt-Tabellen `task_archived_by`, `task_assignee`, `task_hidden_for` blockierten das Löschen von Tasks (Fremdschlüssel ohne Cascade), behoben mit Migration 0005 und Test
 - [ ] Kopie der Dev-Datenbank anlegen, Rust-Backend dagegen starten (Migrationen laufen beim Start)
 - [ ] Frontend mit `NEXT_PUBLIC_API_URL=/api` und `BACKEND_URL` auf das Rust-Backend starten
 - [ ] Der Vergleichstest gegen Spring war grün (PR #307, bekannte Unterschiede im `backend-rs/README.md`)

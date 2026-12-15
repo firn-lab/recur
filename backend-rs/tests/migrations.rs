@@ -3,7 +3,9 @@
 
 mod common;
 
-use common::app_pool;
+use axum::http::StatusCode;
+use common::{MockClerk, app_pool, send};
+use serde_json::json;
 use sqlx::{PgPool, Row, raw_sql};
 
 /// Die Tabellen, die die Baseline für den MVP anlegt.
@@ -203,4 +205,93 @@ async fn user_deletion_cascades_through_legacy_tables(test_pool: PgPool) {
         count("SELECT count(*) FROM task_group WHERE created_by IS NULL").await,
         1
     );
+}
+
+/// Auf Prod hängen Alt-Tabellen (`task_archived_by`, `task_assignee`, `task_hidden_for`)
+/// per Fremdschlüssel am Task. Spring befüllt sie zum Beispiel beim Archivieren.
+/// Nach `0005` lassen sich solche Tasks trotzdem löschen, einzeln und mit dem Konto.
+#[sqlx::test(migrations = false)]
+async fn tasks_with_legacy_child_rows_can_be_deleted(test_pool: PgPool) {
+    let pool = app_pool(&test_pool).await;
+    raw_sql(include_str!("fixtures/legacy_schema.sql"))
+        .execute(&pool)
+        .await
+        .unwrap();
+    recur_backend::db::migrate(&pool).await.unwrap();
+
+    let clerk = MockClerk::start().await;
+    clerk.add_user("user_ada", "ada@example.com", true, Some("Ada"));
+    let token = clerk.token("user_ada");
+    let state = clerk.app_state(pool.clone());
+
+    // Zwei archivierte Tasks, beide mit Zeilen in allen drei Alt-Tabellen.
+    let mut ids = Vec::new();
+    for name in ["Eins", "Zwei"] {
+        let (status, task) = send(
+            &state,
+            "POST",
+            "/api/task",
+            Some(&token),
+            Some(json!({
+                "name": name,
+                "category": "OTHER",
+                "frequency": "DAILY",
+                "description": "Alt",
+                "dateUntil": "2030-01-01T00:00:00Z",
+            })),
+        )
+        .await;
+        assert_eq!(status, StatusCode::CREATED);
+        let id = task["id"].as_str().unwrap().to_string();
+        send(
+            &state,
+            "PATCH",
+            &format!("/api/task/{id}"),
+            Some(&token),
+            Some(json!({ "isArchived": true })),
+        )
+        .await;
+        sqlx::query(
+            "WITH ada AS (SELECT id FROM app_user WHERE email = 'ada@example.com'),
+                  a AS (INSERT INTO task_archived_by SELECT $1::uuid, id FROM ada),
+                  b AS (INSERT INTO task_assignee SELECT $1::uuid, id FROM ada)
+             INSERT INTO task_hidden_for SELECT $1::uuid, id FROM ada",
+        )
+        .bind(&id)
+        .execute(&pool)
+        .await
+        .unwrap();
+        ids.push(id);
+    }
+
+    let (status, body) = send(
+        &state,
+        "DELETE",
+        &format!("/api/task/{}", ids[0]),
+        Some(&token),
+        None,
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::OK,
+        "Task mit Alt-Zeilen löschen: {body}"
+    );
+
+    let (status, _) = send(&state, "DELETE", "/api/auth/me", Some(&token), None).await;
+    assert_eq!(
+        status,
+        StatusCode::NO_CONTENT,
+        "Konto mit Alt-Zeilen löschen"
+    );
+    let rows: i64 = sqlx::query_scalar(
+        "SELECT (SELECT count(*) FROM task WHERE name IN ('Eins', 'Zwei'))
+              + (SELECT count(*) FROM task_archived_by)
+              + (SELECT count(*) FROM task_assignee)
+              + (SELECT count(*) FROM task_hidden_for)",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(rows, 0, "Tasks und Alt-Zeilen sind weg");
 }
