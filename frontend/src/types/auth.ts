@@ -27,39 +27,6 @@ export type OAuth2LinkInfo = {
   passwordRequired: boolean;
 };
 
-export type SetPasswordRequest = {
-  password: string;
-};
-
 export type AuthResponse = {
   user: UserResponse;
-};
-
-export type MessageResponse = {
-  message: string;
-};
-
-export type RegisterRequest = {
-  email: string;
-  password: string;
-  firstName: string;
-  lastName: string;
-};
-
-export type LoginRequest = {
-  email: string;
-  password: string;
-};
-
-export type ResendVerificationRequest = {
-  email: string;
-};
-
-export type ForgotPasswordRequest = {
-  email: string;
-};
-
-export type ResetPasswordRequest = {
-  token: string;
-  newPassword: string;
 };

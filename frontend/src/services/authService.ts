@@ -2,81 +2,8 @@ import api from "./api";
 import {
   type UserResponse,
   type AuthResponse,
-  type MessageResponse,
-  type RegisterRequest,
-  type LoginRequest,
-  type ResendVerificationRequest,
-  type ForgotPasswordRequest,
-  type ResetPasswordRequest,
   type OAuth2LinkInfo,
-  type SetPasswordRequest,
 } from "../types/auth";
-
-export async function register(
-  request: RegisterRequest,
-): Promise<AuthResponse> {
-  return await api
-    .post("/auth/register", request)
-    .then((response) => response.data as AuthResponse)
-    .catch((error) => {
-      throw new Error(
-        error?.response?.data?.message ?? "Registrierung fehlgeschlagen",
-      );
-    });
-}
-
-export async function login(request: LoginRequest): Promise<AuthResponse> {
-  return await api
-    .post("/auth/login", request)
-    .then((response) => response.data as AuthResponse)
-    .catch((error) => {
-      throw new Error(
-        error?.response?.data?.message ?? "Anmeldung fehlgeschlagen",
-      );
-    });
-}
-
-export async function resendVerification(
-  request: ResendVerificationRequest,
-): Promise<MessageResponse> {
-  return await api
-    .post("/auth/resend-verification", request)
-    .then((response) => response.data as MessageResponse)
-    .catch((error) => {
-      throw new Error(
-        error?.response?.data?.message ??
-          "Bestätigungs-E-Mail konnte nicht erneut gesendet werden",
-      );
-    });
-}
-
-export async function forgotPassword(
-  request: ForgotPasswordRequest,
-): Promise<MessageResponse> {
-  return await api
-    .post("/auth/forgot-password", request)
-    .then((response) => response.data as MessageResponse)
-    .catch((error) => {
-      throw new Error(
-        error?.response?.data?.message ??
-          "Anfrage konnte nicht gesendet werden",
-      );
-    });
-}
-
-export async function resetPassword(
-  request: ResetPasswordRequest,
-): Promise<MessageResponse> {
-  return await api
-    .post("/auth/reset-password", request)
-    .then((response) => response.data as MessageResponse)
-    .catch((error) => {
-      throw new Error(
-        error?.response?.data?.message ??
-          "Passwort konnte nicht zurückgesetzt werden",
-      );
-    });
-}
 
 /** Tauscht das kurzlebige HttpOnly-Handoff-Cookie (gesetzt vom OAuth2-Redirect) gegen den echten Access-Token ein, den der Server als HttpOnly-Cookie setzt (#160), statt ihn aus der Redirect-URL zu lesen; `withCredentials`, damit das Handoff-Cookie cross-origin mitgeschickt wird. */
 export async function exchangeOAuth2Token(): Promise<AuthResponse> {
@@ -123,20 +50,6 @@ export async function declineOAuth2Link(): Promise<void> {
 }
 
 /** Setzt erstmals ein Passwort für einen Account, der bisher nur über Google/GitHub angemeldet war (#236). */
-export async function setPassword(
-  request: SetPasswordRequest,
-): Promise<UserResponse> {
-  return await api
-    .post("/auth/me/password", request)
-    .then((response) => response.data as UserResponse)
-    .catch((error) => {
-      throw new Error(
-        error?.response?.data?.message ??
-          "Passwort konnte nicht gesetzt werden",
-      );
-    });
-}
-
 /** Tauscht das HttpOnly refresh_token-Cookie gegen einen frischen Access-Token ein und rotiert das Cookie mit (Server setzt ein neues via Set-Cookie). */
 export async function refreshAccessToken(): Promise<AuthResponse> {
   return await api
