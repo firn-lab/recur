@@ -90,3 +90,30 @@ pub async fn fetch_user(
         image_url: raw.image_url,
     })
 }
+
+/// Löscht einen Clerk-User (`DELETE {api_url}/v1/users/{id}`). Ein bereits
+/// gelöschter User (404) zählt als Erfolg, damit ein Retry möglich ist.
+pub async fn delete_user(
+    http: &reqwest::Client,
+    api_url: &str,
+    secret_key: &str,
+    clerk_user_id: &str,
+) -> Result<(), ClerkError> {
+    let response = http
+        .delete(format!("{api_url}/v1/users/{clerk_user_id}"))
+        .bearer_auth(secret_key)
+        .timeout(Duration::from_secs(5))
+        .send()
+        .await
+        .map_err(|error| {
+            tracing::error!("Clerk-API nicht erreichbar: {error}");
+            ClerkError::Unavailable
+        })?;
+    if response.status() == reqwest::StatusCode::NOT_FOUND {
+        return Ok(());
+    }
+    response.error_for_status().map(|_| ()).map_err(|error| {
+        tracing::error!("Clerk-API: User konnte nicht gelöscht werden: {error}");
+        ClerkError::Unavailable
+    })
+}

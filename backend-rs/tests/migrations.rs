@@ -149,3 +149,58 @@ async fn backfill_converts_legacy_counters_once(test_pool: PgPool) {
     assert!(dates("04").await.is_empty());
     assert_eq!(dates("05").await, ["2026-04-02"]);
 }
+
+/// Nach `0004` lässt sich ein User mit Zeilen in den Alt-Tabellen des Spring-Schemas
+/// löschen: Mitgliedschaft und Tokens verschwinden, die Gruppe bleibt (`created_by`
+/// wird `NULL`), der Task des Users bleibt ownerlos zurück (Rust löscht Tasks vorher
+/// explizit, siehe `users::delete_me`).
+#[sqlx::test(migrations = false)]
+async fn user_deletion_cascades_through_legacy_tables(test_pool: PgPool) {
+    let pool = app_pool(&test_pool).await;
+    raw_sql(include_str!("fixtures/legacy_schema.sql"))
+        .execute(&pool)
+        .await
+        .unwrap();
+    // Zweimal migrieren: auch `0004` ist idempotent.
+    recur_backend::db::migrate(&pool).await.unwrap();
+    recur_backend::db::migrate(&pool).await.unwrap();
+
+    let user = "11111111-1111-1111-1111-111111111111"; // aus der Fixture
+    raw_sql(
+        "INSERT INTO task_group (id, name, invite_code, created_by)
+             VALUES ('aaaaaaaa-0000-0000-0000-000000000001', 'G', 'code1', '11111111-1111-1111-1111-111111111111');
+         INSERT INTO task_group_member (group_id, user_id)
+             VALUES ('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111');
+         INSERT INTO verification_token (id, expires_at, token, user_id)
+             VALUES (gen_random_uuid(), now(), 't1', '11111111-1111-1111-1111-111111111111');",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    sqlx::query("UPDATE task SET user_id = NULL")
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM app_user WHERE id = $1::uuid")
+        .bind(user)
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    let count = |sql: &'static str| {
+        let pool = pool.clone();
+        async move {
+            sqlx::query_scalar::<_, i64>(sql)
+                .fetch_one(&pool)
+                .await
+                .unwrap()
+        }
+    };
+    assert_eq!(count("SELECT count(*) FROM task_group_member").await, 0);
+    assert_eq!(count("SELECT count(*) FROM verification_token").await, 0);
+    assert_eq!(
+        count("SELECT count(*) FROM task_group WHERE created_by IS NULL").await,
+        1
+    );
+}

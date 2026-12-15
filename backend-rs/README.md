@@ -2,7 +2,7 @@
 
 Rust-Neuschreibung des Recur-Backends mit [Axum](https://docs.rs/axum) (Issue #296). Das Spring-Backend in `backend/` bleibt bis zum Cutover (Etappe 8) bestehen.
 
-Stand: **Etappe 4 (Tasks)**. Endpunkte: `GET /api/health`, `GET /api/auth/me` und `/api/task` (siehe unten). Alles ausser `health` braucht ein Clerk-Token.
+Stand: **Etappe 5 (Konto und Settings)**. Endpunkte: `GET /api/health`, `/api/auth/me` (inkl. Notification-Settings), `/api/task` (siehe unten). Alles ausser `health` braucht ein Clerk-Token.
 
 ## Aufbau
 
@@ -14,7 +14,8 @@ Stand: **Etappe 4 (Tasks)**. Endpunkte: `GET /api/health`, `GET /api/auth/me` un
 | `src/config.rs` | Konfiguration aus Env (`Config::from_env`) |
 | `src/auth.rs` | Token-Prüfung (JWKS, Claims) und der Extractor `AuthUser` |
 | `src/clerk.rs` | Clerk Backend API (User-Daten beim ersten Login) |
-| `src/users.rs` | `app_user`: suchen, per E-Mail verknüpfen, anlegen; `GET /api/auth/me` |
+| `src/users.rs` | `app_user`: suchen, per E-Mail verknüpfen, anlegen; `GET`/`PATCH`/`DELETE /api/auth/me` |
+| `src/notification_settings.rs` | `GET`/`PATCH /api/auth/me/notification-settings` |
 | `src/error.rs` | `AppError` → einheitliche JSON-Fehlerantwort |
 | `src/extract.rs` | `AppJson`/`AppPath`/`AppQuery`: Axum-Extractors, deren Fehler als `AppError` kommen |
 | `src/tasks/` | Task-Endpunkte: `mod.rs` (Handler), `model.rs` (Typen, Validierung), `progress.rs` (Fortschritt, reine Funktionen), `queries.rs` (SQL) |
@@ -93,6 +94,17 @@ Nur eigene, persönliche Tasks. Gruppen/Projekte (Phase 2) gibt es nicht, die Gr
 | `PUT /api/task/{id}/reminder-lead-time` | Erinnerungs-Vorlauf für diesen Task (`null` = Kontoeinstellung) |
 
 **Fortschritt** wird nie gespeichert, sondern bei jeder Antwort aus `task_completion` berechnet (`amountDid`, `progress`, `daysInSpan`, `lastAmountDidAt`). `progress = amountDid / (daysInSpan / Intervall) × 100` mit Intervallen 1/7/30/365 Tage, `ONCE` ist 0 oder 100, nicht auf 100 begrenzt. Regeln beim Abhaken: nicht in der Zukunft (UTC), nicht vor der Erstellung, höchstens ein Haken pro Intervall (bei `ONCE` insgesamt einer), archivierte Tasks sind schreibgeschützt.
+
+## Konto und Settings (`/api/auth/me`)
+
+| Methode und Pfad | Zweck |
+| --- | --- |
+| `GET /api/auth/me` | Der angemeldete User (`id`, `email`, `firstName`, `lastName`, `avatarUrl`) |
+| `PATCH /api/auth/me` | Ersetzt Vorname (Pflicht), Nachname und Avatar-URL (`http(s)`, leer löscht). Die E-Mail ändert sich nie |
+| `DELETE /api/auth/me` | Löscht das Konto samt aller Daten (204), danach den Clerk-User |
+| `GET` / `PATCH /api/auth/me/notification-settings` | `emailEnabled` (ohne Wirkung), `pushEnabled`, `reminderLeadTime`. `PATCH` ist partiell, die Zeile entsteht beim ersten Zugriff mit Standardwerten |
+
+**Konto löschen:** Erst eine DB-Transaktion (Tasks samt Kindzeilen, dann `DELETE FROM app_user`, den Rest räumen die Fremdschlüssel aus Migration `0004` auf), danach `DELETE /v1/users/{id}` bei Clerk. Scheitert Clerk, antwortet das Backend 503, die Daten sind aber schon gelöscht. Ein erneuter Versuch klappt: Das Token gilt noch, der User wird leer neu angelegt und samt Clerk-User gelöscht.
 
 ## Auth (Clerk)
 

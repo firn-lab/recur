@@ -5,7 +5,7 @@ use std::{
     collections::HashMap,
     sync::{
         Arc, Mutex,
-        atomic::{AtomicUsize, Ordering},
+        atomic::{AtomicBool, AtomicUsize, Ordering},
     },
 };
 
@@ -46,6 +46,8 @@ struct MockState {
     users: Arc<Mutex<HashMap<String, Value>>>,
     user_fetches: Arc<AtomicUsize>,
     jwks_fetches: Arc<AtomicUsize>,
+    deleted: Arc<Mutex<Vec<String>>>,
+    fail_deletes: Arc<AtomicBool>,
 }
 
 /// Lokaler Server, der JWKS und `GET /v1/users/{id}` wie Clerk ausliefert.
@@ -61,7 +63,7 @@ impl MockClerk {
         let state = MockState::default();
         let app = Router::new()
             .route("/.well-known/jwks.json", get(jwks))
-            .route("/v1/users/{id}", get(user))
+            .route("/v1/users/{id}", get(user).delete(delete_user))
             .with_state(state.clone());
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}", listener.local_addr().unwrap());
@@ -96,6 +98,16 @@ impl MockClerk {
     /// Wie oft wurde das JWKS geladen?
     pub fn jwks_fetches(&self) -> usize {
         self.state.jwks_fetches.load(Ordering::SeqCst)
+    }
+
+    /// IDs der Clerk-User, die per `DELETE /v1/users/{id}` gelöscht wurden.
+    pub fn deleted_users(&self) -> Vec<String> {
+        self.state.deleted.lock().unwrap().clone()
+    }
+
+    /// Lässt `DELETE /v1/users/{id}` mit 500 scheitern (oder wieder funktionieren).
+    pub fn fail_deletes(&self, fail: bool) {
+        self.state.fail_deletes.store(fail, Ordering::SeqCst);
     }
 
     /// Baut den App-Zustand, der gegen diesen Mock prüft.
@@ -213,4 +225,24 @@ pub async fn send(
 /// Ruft `GET <path>` auf (siehe [`send`]).
 pub async fn get_json(state: &AppState, path: &str, token: Option<&str>) -> (StatusCode, Value) {
     send(state, "GET", path, token, None).await
+}
+
+/// `DELETE /v1/users/{id}`: 404 für unbekannte User, 500 solange `fail_deletes` gesetzt ist.
+async fn delete_user(
+    State(state): State<MockState>,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+) -> StatusCode {
+    let expected = format!("Bearer {SECRET_KEY}");
+    if headers.get("authorization").and_then(|v| v.to_str().ok()) != Some(expected.as_str()) {
+        return StatusCode::UNAUTHORIZED;
+    }
+    if state.fail_deletes.load(Ordering::SeqCst) {
+        return StatusCode::INTERNAL_SERVER_ERROR;
+    }
+    if state.users.lock().unwrap().remove(&id).is_none() {
+        return StatusCode::NOT_FOUND;
+    }
+    state.deleted.lock().unwrap().push(id);
+    StatusCode::OK
 }

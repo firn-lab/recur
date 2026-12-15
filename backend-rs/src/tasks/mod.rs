@@ -6,7 +6,7 @@
 
 pub mod model;
 pub mod progress;
-mod queries;
+pub(crate) mod queries;
 
 use axum::{Json, extract::State, http::StatusCode};
 use chrono::{NaiveDate, Utc};

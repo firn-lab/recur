@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT email_enabled, push_enabled, reminder_lead_time\n         FROM notification_settings WHERE user_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "email_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "notification_settings",
+            "name": "email_enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "push_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "notification_settings",
+            "name": "push_enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "reminder_lead_time",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "notification_settings",
+            "name": "reminder_lead_time"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d3928cfa8f23091ee6604a8a8aabfda552fff012f3fa0cd40972c6c16ceb253d"
+}

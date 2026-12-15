@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO app_user (id, email, first_name, last_name, avatar_url, clerk_user_id)\n         VALUES ($1, $2, $3, $4, $5, $6)\n         ON CONFLICT (clerk_user_id) DO UPDATE SET clerk_user_id = EXCLUDED.clerk_user_id\n         RETURNING id, email, first_name, last_name, avatar_url, enabled",
+  "query": "INSERT INTO app_user (id, email, first_name, last_name, avatar_url, clerk_user_id)\n         VALUES ($1, $2, $3, $4, $5, $6)\n         ON CONFLICT (clerk_user_id) DO UPDATE SET clerk_user_id = EXCLUDED.clerk_user_id\n         RETURNING id, email, first_name, last_name, avatar_url, enabled, clerk_user_id",
   "describe": {
     "columns": [
       {
@@ -68,6 +68,17 @@
             "name": "enabled"
           }
         }
+      },
+      {
+        "ordinal": 6,
+        "name": "clerk_user_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "app_user",
+            "name": "clerk_user_id"
+          }
+        }
       }
     ],
     "parameters": {
@@ -86,8 +97,9 @@
       false,
       true,
       true,
+      true,
       true
     ]
   },
-  "hash": "08b5e194fd87438ca47bf81791b196e209764536a76de1e183e2e9ab078d9fa9"
+  "hash": "f2bbc49b562eda5dc0c5ebf6949aff211c4ab838f9b6678997c8a160f647242e"
 }
