@@ -1,0 +1,41 @@
+# Rust-Einstieg anhand von `backend-rs`
+
+Kurze Erklärung der Konzepte, die im Code von `backend-rs/` vorkommen. Wächst mit jeder Etappe von #296.
+
+## Ownership und Borrowing
+
+Jeder Wert hat genau einen Besitzer. Wird der Wert weitergegeben (`let b = a;`), gehört er `b`, `a` ist danach ungültig. Statt zu verschieben kann man ausleihen: `&a` (lesen) oder `&mut a` (ändern, nur einer gleichzeitig). So braucht Rust keinen Garbage Collector und verhindert trotzdem Zugriffe auf freigegebenen Speicher.
+
+Im Code: In `main.rs` wird `value` aus `env::var("PORT")` per Referenz im Fehlertext benutzt (`{value}`) und danach nochmals geparst, ohne dass es verschoben wird.
+
+## `Result` und `?`
+
+Funktionen, die scheitern können, geben `Result<Ok, Fehler>` zurück statt Exceptions zu werfen. Der Operator `?` bedeutet: bei `Err` sofort aus der Funktion zurückkehren, bei `Ok` den Wert auspacken.
+
+Im Code: `TcpListener::bind(...).await?` in `main.rs`. Der Rückgabetyp `Box<dyn std::error::Error>` nimmt jeden Fehlertyp auf.
+
+## Traits
+
+Ein Trait beschreibt Verhalten, ähnlich einem Java-Interface. Axum nutzt `IntoResponse`: Alles, was dieses Trait implementiert, darf ein Handler zurückgeben.
+
+Im Code: `health()` in `lib.rs` gibt `Json<Value>` zurück, das `IntoResponse` implementiert.
+
+## `async` und Tokio
+
+`async fn` gibt einen `Future` zurück, der erst läuft, wenn man ihn mit `.await` abwartet. Eine Laufzeit (hier Tokio) führt viele Futures auf wenigen Threads aus. `#[tokio::main]` startet diese Laufzeit für `main`.
+
+Im Code: alle Handler und `main` sind `async`; `tokio::select!` in `shutdown_signal` wartet auf das erste von mehreren Ereignissen.
+
+## Axum: Router, Handler, Extractors
+
+- `Router::new().route("/pfad", get(handler))` ordnet Pfad und HTTP-Methode einem Handler zu (Spring: `@GetMapping`).
+- Ein Handler ist eine `async fn`. Seine Parameter heissen **Extractors**: Axum füllt sie aus der Anfrage (`Path<T>`, `Query<T>`, `Json<T>`, später auch ein eigener `CurrentUser`). Spring: `@PathVariable`, `@RequestBody`.
+- `.layer(...)` hängt Middleware an (Spring: Filter). Hier der `TraceLayer` für Request-Logs.
+
+Im Code: `app()` in `lib.rs`.
+
+## Tests ohne Server
+
+`router.oneshot(request)` (aus `tower::ServiceExt`) ruft den Router direkt auf und liefert die Antwort. Kein Port, kein HTTP, schnell.
+
+Im Code: `tests/health.rs`.

@@ -1,0 +1,31 @@
+name: backend-rs
+
+on:
+  push:
+    branches: [dev, main]
+    paths: ["backend-rs/**", ".github/workflows/backend-rs.yml"]
+  pull_request:
+    paths: ["backend-rs/**", ".github/workflows/backend-rs.yml"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend-rs
+    env:
+      # Doku-Warnungen (z. B. fehlende Doc-Comments, kaputte Links) brechen den Build.
+      RUSTDOCFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend-rs
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo doc --no-deps --locked
+      - run: cargo test --locked
+      - run: cargo build --release --locked
