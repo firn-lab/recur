@@ -1,8 +1,8 @@
 # backend-rs
 
-Rust-Neuschreibung des Recur-Backends mit [Axum](https://docs.rs/axum) (Issue #296). Das Spring-Backend in `backend/` bleibt bis zum Cutover (Etappe 8) bestehen.
+Rust-Neuschreibung des Recur-Backends mit [Axum](https://docs.rs/axum) (Issue #296). Es ersetzt das frühere Spring-Backend (`backend/`, entfernt, die Historie liegt in Git).
 
-Stand: **Etappe 6 (Web-Push)**. Endpunkte: `GET /api/health`, `/api/auth/me` (inkl. Notification-Settings), `/api/task`, `/api/push` (siehe unten). Alles ausser `health` braucht ein Clerk-Token. Dazu läuft der Erinnerungs-Scheduler im Hintergrund.
+Endpunkte: `GET /api/health`, `/api/auth/me` (inkl. Notification-Settings), `/api/task`, `/api/push` (siehe unten). Alles ausser `health` braucht ein Clerk-Token. Dazu läuft der Erinnerungs-Scheduler im Hintergrund.
 
 ## Aufbau
 
@@ -63,13 +63,13 @@ cargo sqlx prepare --check -- --all-targets
 
 ### Vergleich mit Spring
 
-`tests/compare.rs` startet das alte Spring-Backend und schickt dasselbe Szenario (alle Task-Endpunkte inklusive Fehlerfälle) an Spring und Rust. Die JSON-Antworten werden normalisiert (IDs, Zeitstempel, Listenreihenfolge) und verglichen. Der Test braucht Java 25 und Gradle und ist deshalb mit `#[ignore]` markiert, die CI führt ihn nicht aus:
+Vor dem Cutover lief ein Vergleichstest (`tests/compare.rs`, inzwischen mit dem Spring-Backend entfernt, abrufbar in der Git-Historie, PR #307). Er schickte dasselbe Szenario an Spring und Rust und verglich die normalisierten Antworten. Die bekannten Unterschiede:
 
-```sh
-cargo test --test compare -- --ignored --nocapture
-```
-
-Spring läuft dabei auf einer eigenen, temporären Datenbank, in der es sein Schema selbst anlegt. Die Ausgabe von Spring steht in `$TMPDIR/recur-compare-spring.log`. Gewollte Unterschiede stehen mit Begründung in `KNOWN_DIFFS` am Anfang der Datei, jeder andere Unterschied lässt den Test fehlschlagen.
+- Fehlerantworten: `error` hat bei Spring eigene Kurztexte, bei Rust den HTTP-Statustext, `path` fehlt bei Rust, einzelne Meldungen waren bei Spring englisch. Das Frontend liest nur `message`.
+- Beim Anlegen und nach `PATCH` lieferte Spring `amountDid` und `daysInSpan` als `null`, Rust liefert die berechneten Werte.
+- Die Task-Liste ist bei Rust nach Erstellung absteigend sortiert, Spring sortierte nicht. Das Frontend sortiert selbst.
+- `DELETE /api/task` (alle löschen) lieferte bei Spring 500 (`deleteByOwner` ohne Transaktion), Rust löscht alle Tasks.
+- Löschen eines nicht archivierten Tasks: Spring 403 ohne Body, Rust 403 mit JSON-Fehlertext.
 
 `#![warn(missing_docs)]` ist aktiv: Jedes öffentliche Item braucht einen Doc-Comment (`///`, Module `//!`).
 

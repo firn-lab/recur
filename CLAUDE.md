@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Recur — a full-stack habit/task tracker. Backend: Java 25 / Spring Boot 4.0.6 (`backend/`). Frontend: React + TypeScript + Next.js (`frontend/`). Postgres via Docker (`database/`).
+Recur — a full-stack habit/task tracker. Backend: Rust / Axum (`backend-rs/`, rewritten from Spring Boot in #296). Frontend: React + TypeScript + Next.js (`frontend/`). Sign-in via Clerk. Postgres via Docker (`database/`).
 
 ## Commands
 
@@ -17,23 +17,25 @@ Frontend (`frontend/`, package manager is **yarn**):
 - `yarn format` / `yarn format:check` — Prettier (default config, `.prettierrc.json`); not yet applied repo-wide, so `format:check` reports existing files
 - No test script or test framework exists in the frontend.
 
-Backend (`backend/`, Gradle wrapper):
+Backend (`backend-rs/`, Cargo; needs `DATABASE_URL` and Clerk values in `backend-rs/.env`, see `.env.example`):
 
-- `./gradlew bootRun` — run (Windows: `gradlew.bat bootRun`)
-- `./gradlew build`
-- `./gradlew test` — needs Postgres reachable (`docker compose up -d` in `database/`), since `RecurApplicationTests` boots the full Spring context; without it, only `contextLoads()` fails on a `JDBCConnectionException`, not a code issue.
+- `cargo run` — run on port 8080, migrates the DB at startup
+- `cargo test` — integration tests need Postgres reachable (`docker compose up -d db`), `#[sqlx::test]` creates one throwaway database per test; Clerk is mocked
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` — what CI checks (`.github/workflows/backend-rs.yml`)
+- `scripts/prepare-sqlx.sh` — regenerate the `.sqlx/` cache after changing a `query!` or a migration (against a fresh DB, like CI). Commit the result
+- Rust concepts used in the code are explained in [`docs/rust-einstieg.md`](docs/rust-einstieg.md)
 
-Full stack locally: `./start-dev.ps1` (Windows) starts Docker, backend, and frontend together — but it runs `docker start recur`, so a container/stack named `recur` must already exist (`docker compose up -d` once, first time).
+Full stack locally: `./start-dev.ps1` (Windows) starts Docker, backend (`cargo run`), and frontend together — but it runs `docker start recur`, so a container/stack named `recur` must already exist (`docker compose up -d` once, first time).
 
 ## Architecture
 
-**Backend** package convention is domain-first: `ch.noseryoung.domain.recur.<domain>.{controller,service,repository,model,dto,enums,exceptions}`, one package per domain (`task`, `group`, `notification`, `auth`, `user` — `auth` additionally has `security/jwt` and `security/oauth2`). Cross-cutting code that isn't clearly owned by one domain lives under `ch.noseryoung.domain.recur.shared`: `shared/exceptions/` (`GlobalExceptionHandler`, `ApiException`, `ErrorResponse`), `shared/service/` (`EmailService` — a generic `send(to, subject, text)` only, domain-specific templates live with their callers). `Task` uses a `Task.OnCreate` validation group so `@NotBlank`/`@NotNull`/`@Future` only apply on POST, not PATCH (PATCH is a partial update — null means "don't change"). All Task queries are scoped by owner from `SecurityContextHolder`; deletion is only allowed for archived tasks.
+**Backend** (`backend-rs/`) is one Rust crate: `lib.rs` builds the Axum router (so tests call it without a port), `main.rs` only starts the server. Files are grouped by topic (`tasks/`, `users.rs`, `notification_settings.rs`, `push.rs`, `subscriptions.rs`, `reminders.rs`, `auth.rs`, `clerk.rs`); the file table lives in [`backend-rs/README.md`](backend-rs/README.md). Handlers return `Result<_, AppError>` (`error.rs`), request extractors are `AppJson`/`AppPath`/`AppQuery` (`extract.rs`) so rejections use the same JSON error body. SQL uses sqlx `query!`/`query_as!` (checked at compile time, offline cache in `.sqlx/`, never edit it by hand). All tables live in schema `data` (every connection sets `search_path=data`, no `data.` prefix in SQL). Migrations in `backend-rs/migrations/` run at startup and must stay idempotent-safe against the old Hibernate schema; never edit an applied migration, add a new one. Every public item needs a doc comment (`#![warn(missing_docs)]`). Code comments and docs of the backend are in German.
 
-Domains only depend in one direction — `shared` depends on nothing, `user` may depend on `shared`, `auth`/`group` on `user`+`shared`, `task` additionally on `group`, `notification` additionally on `task` — enforced by `ArchitectureTest` (reads every file's imports, no ArchUnit dependency). The reverse direction runs through Spring `ApplicationEvent`s instead of a direct call (see `user/event`, `group/event`, `task/event`, e.g. deleting an account publishes `UserDeletedEvent` that `auth`/`notification`/`task` each clean up after). A domain also never imports another domain's `.repository` package directly (`UserRepository` is the one accepted exception, since `User` is the shared identity kernel) — cross-domain reads go through that domain's service (e.g. `TaskService` asks `GroupService.requireProjectForMember(...)`, never `ProjectRepository` directly). Controllers return DTOs (`TaskResponse`, `GroupResponse`, `UserSummary`), never JPA entities — `UserSummary` in particular is how another member's data reaches the client at all (`id`, `firstName`, `lastName`, `email`, `avatarUrl` only, respecting `UserVisibilityService`'s HIDDEN-profile masking).
+Auth is Clerk only: the frontend sends the session token as `Authorization: Bearer`, `AuthUser` (extractor in `auth.rs`) verifies RS256 signature via JWKS, `iss` and `azp`, and resolves the user by `clerk_user_id`. On the first request the profile comes from the Clerk Backend API; an existing row with the same *verified* email is linked. There are no cookies, no CSRF and no passwords in the database. All task queries are scoped to the authenticated user. Progress is never stored: it is derived from `task_completion` per response (`tasks/progress.rs`). Deleting an account deletes the DB data in one transaction, then the Clerk user (Clerk failure -> 503, a retry finishes it).
 
-Auth is hybrid: stateless JWT (`jjwt`) for normal API calls via `JwtAuthenticationFilter`, plus Spring Security OAuth2/OIDC login for Google, sharing one `SecurityFilterChain` in `SecurityConfig` (lives in `auth/security/`, not `shared/`, since it only wires auth's own classes). Touch `SecurityConfig`/`JwtAuthenticationFilter`/OAuth2 handlers together when changing auth. The `/api/auth/me` CRUD endpoints live in `UserController`/`UserService` (the `user` domain), not `AuthController`/`AuthService`.
+`notification_settings.reminder_lead_time` (account level) is only a **default**: the reminder scheduler (`reminders.rs`) resolves the lead time per task as `task_reminder_override` -> `notification_settings` -> 24h. Web push needs `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`; without them push and scheduler are off.
 
-`NotificationSettings.reminderLeadTime` (account-level, set via the "Erinnerungs-Vorlauf" field in `NotificationForm.tsx`) is only a **default/fallback**: `TaskReminderScheduler` resolves the actual lead time per task as `TaskReminderOverride.reminderLeadTime` (per-task preset) → else `NotificationSettings.reminderLeadTime` → else hardcoded 24h. It still applies to every task that has no individual override.
+Groups/projects and e-mail notifications are not part of the Rust backend (MVP scope, see `docs/Recur-Scope-MVP.md`); the frontend hides groups behind `GROUPS_ENABLED` in `constants/features.ts`.
 
 **Frontend** routing lives in `src/app/` (Next.js App Router — folder structure is the URL structure, `page.tsx` files mark routable segments), but those `page.tsx` files are thin wrappers: actual page logic lives in `src/components/pages/`, which follows atomic design under `src/components/`: `atoms/ molecules/ organisms/ pages/ templates/`, plus `ui/` (shadcn primitives) and `error/`. Path alias `@/` → `src/`. State is plain React Context (`TasksContext`, `AddTaskContext`, `AuthContext`) — no Redux/Zustand. Forms use **Formik + Yup** (not react-hook-form/zod, despite the `schemas/` folder name). Domain types (`Task`, `TaskCategory`, `TaskFrequency`, etc.) live in `types/task.ts`, imported separately from the `taskService.ts` functions that use them (see `types/auth.ts`/`authService.ts` for the same split). All API calls go through the shared axios instance in `services/api.ts`; service functions normalize errors via `extractErrorMessage` and convert dates to ISO instants before sending (backend fields are Java `Instant`).
 
@@ -41,13 +43,13 @@ For which folder a given piece of code (frontend or backend) belongs in, see the
 
 ## Environment
 
-Postgres runs on host port **5436** (not 5432) — see `docker-compose.yml` and `application.properties`. Required env vars: backend `.env` needs `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; frontend `.env` needs `NEXT_PUBLIC_API_URL`.
+Postgres runs on host port **5436** (not 5432) — see `docker-compose.yml`. Required env vars: backend `backend-rs/.env` needs `DATABASE_URL`, `CLERK_ISSUER`, `CLERK_SECRET_KEY`, `CLERK_AUTHORIZED_PARTIES` (optional: `VAPID_*`, `PORT`); frontend `.env.local` needs `NEXT_PUBLIC_API_URL` (`/api`), `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`. Never print or commit these values. Production runs via `compose.deployment.yml` (Komodo), which builds `backend-rs/` and `frontend/` from the main branch; the Clerk dev instance is used there until a production domain exists.
 
 ## Known issues
 
-- **Transactional email is effectively non-functional in production**: `noreply@recur.dpdns.org` (and the `dev.recur.dpdns.org`/`www.recur.dpdns.org` links embedded in verification/password-reset emails) sit on `dpdns.org`, a free dynamic-DNS zone listed on Spamhaus DBL (phish/botnet). Most recipient mail servers (confirmed with Proton Mail) hard-reject these emails with `554 5.7.1 rejected by rspamd filter`, regardless of SPF/DKIM/DMARC correctness — verified not to be a Brevo, Cloudflare, or app-code issue. See #126. Anyone building on top of `EmailService` (e.g. #102's notification delivery) should know delivery is currently blocked until the domain is migrated off `dpdns.org` — don't assume a broken send-path bug without checking this first.
-- The email-notification toggle in `NotificationForm.tsx` ("E-Mail-Benachrichtigungen") is hard-disabled (forced off, `disabled` switch) until the `dpdns.org` delivery issue above is fixed — don't re-enable it without fixing delivery first. Note: `NotificationDispatchService` also already has its own server-side kill switch (`app.notifications.email-enabled` / `NOTIFICATIONS_EMAIL_ENABLED`, default `false`) gating reminder/overdue/project-task-created emails independent of this UI toggle.
-- `UserService.deleteCurrentUser()` doesn't clean up everything referencing the deleted account: `PushSubscription` rows, `TaskGroup.members` (the user stays a "ghost" member), and the user's own personal `Task`s (`Task.owner`) are all left behind. See #230.
+- Emails are not sent anymore (Clerk sends its own verification/reset mails); the e-mail toggle in `NotificationForm.tsx` has no effect and stays disabled.
+- Existing accounts that signed up with a password must use "forgot password" in Clerk (or Google with the same email) on first login. They are linked by verified email.
+- Spring-era leftovers in the frontend (e.g. `/oauth2` prefixes in `next.config.ts`) are harmless and can be cleaned up separately.
 
 ## Conventions
 

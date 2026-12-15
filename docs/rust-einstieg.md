@@ -94,12 +94,12 @@ Im Code: `src/users.rs`, `src/notification_settings.rs`, `migrations/0004_user_d
 Im Code: `src/push.rs`, `src/reminders.rs`, `src/subscriptions.rs`, `tests/push.rs`.
 
 
-## Vergleichstest gegen ein zweites Backend (Etappe 7)
+## Vergleichstest gegen ein zweites Backend (Etappe 7, entfernt in Etappe 8)
 
-- **`#[ignore]`** nimmt einen Test aus dem normalen `cargo test` heraus. Er läuft nur mit `cargo test -- --ignored`. Sinnvoll für Tests, die langsam sind oder externe Werkzeuge brauchen (hier Java und Gradle).
-- **Prozess starten:** `std::process::Command` startet Spring als Kindprozess. `Child` wird in einem Struct mit `Drop` verpackt, das den Prozess beendet. So bleibt auch nach einem fehlgeschlagenen Test kein Java im Hintergrund.
-- **Beide Backends, eine Schnittstelle:** Ein `enum Target` mit zwei Varianten (Rust direkt am Router, Spring über HTTP) und einer Methode `call`. `match` verteilt den Aufruf. Das ist die übliche Art in Rust, zwei Varianten zu vereinen, ohne ein Trait einzuführen.
+Der Test `tests/compare.rs` (PR #307, Git-Historie) verglich Rust mit dem alten Spring-Backend. Die Ergebnisse stehen im `backend-rs/README.md`. Er zeigte einige Rust-Muster, die auch anderswo nützlich sind:
+
+- **`#[ignore]`** nimmt einen Test aus dem normalen `cargo test` heraus. Er läuft nur mit `cargo test -- --ignored`. Sinnvoll für Tests, die langsam sind oder externe Werkzeuge brauchen.
+- **Prozess starten:** `std::process::Command` startet ein Programm als Kindprozess. `Child` wird in einem Struct mit `Drop` verpackt, das den Prozess beendet. So bleibt auch nach einem fehlgeschlagenen Test nichts im Hintergrund.
+- **Zwei Varianten, eine Schnittstelle:** Ein `enum` mit zwei Varianten und einer Methode, in der `match` den Aufruf verteilt. Das ist die übliche Art in Rust, zwei Fälle zu vereinen, ohne ein Trait einzuführen.
 - **JSON normalisieren:** `serde_json::Value` lässt sich rekursiv durchlaufen. IDs und Zeitstempel unterscheiden sich in jedem Lauf und werden durch Platzhalter ersetzt, bevor verglichen wird.
-- **Dynamisches SQL:** sqlx 0.9 lehnt `format!`-Strings ab. `AssertSqlSafe(...)` sagt dem Compiler, dass man den Text selbst geprüft hat (hier ein Datenbankname aus einer UUID).
-
-Im Code: `tests/compare.rs`.
+- **Dynamisches SQL:** sqlx 0.9 lehnt `format!`-Strings ab. `AssertSqlSafe(...)` sagt dem Compiler, dass man den Text selbst geprüft hat.

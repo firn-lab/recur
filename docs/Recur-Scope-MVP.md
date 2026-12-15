@@ -26,7 +26,7 @@ Zielgruppe: öffentliches Produkt, einzelne Nutzer (persönliche Nutzung).
 - Design-Extras (#207 Thinking Orbs, #211 Glassmorphism, #123 Rebranding) bis nach MVP
 
 ## Offene Fragen
-- Clerk: Spring-Backend muss Clerk-Tokens prüfen, Prod braucht eigene Domain (dpdns.org problematisch). Ersetzt es JWT/Refresh/CSRF aus #159/#160?
+- Clerk: Das Rust-Backend prüft Clerk-Tokens (Bearer, kein JWT/Refresh/CSRF mehr). Prod braucht für eine Production-Instanz eine eigene Domain (dpdns.org problematisch), bis dahin läuft die Dev-Instanz.
 - Domain für Prod
 - Was passiert mit bestehenden Konten (LOCAL-Provider) bei Wechsel auf Clerk? (Stand #296 Etappe 3: Verknüpfung per verifizierter E-Mail beim ersten Login)
 - Gruppen-Code: im Repo lassen oder per Feature-Flag ausblenden?

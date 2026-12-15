@@ -25,8 +25,8 @@ Write-Host "Waiting for services to start..." -ForegroundColor Yellow
 Start-Sleep -Seconds 5
 
 Write-Host "Starte Backend" -ForegroundColor Cyan
-Set-Location "backend"
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "./gradlew bootRun --args='--spring.profiles.active=dev'"
+Set-Location "backend-rs"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "cargo run"
 Set-Location ..
 
 
@@ -42,7 +42,7 @@ $backendReady = $false
 $backendAttempts = 0
 while (-not $backendReady -and $backendAttempts -lt 60) {
     try {
-        $response = Invoke-WebRequest -Uri "http://localhost:8080/" -UseBasicParsing -TimeoutSec 2
+        $response = Invoke-WebRequest -Uri "http://localhost:8080/api/health" -UseBasicParsing -TimeoutSec 2
         $backendReady = $true
     } catch {
         $backendAttempts++

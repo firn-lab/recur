@@ -1,5 +1,5 @@
 # Stage 1: Build
-FROM node:20-alpine AS build-stage
+FROM node:22-alpine AS build-stage
 WORKDIR /app
 COPY package.json yarn.lock ./
 RUN yarn install --frozen-lockfile
@@ -8,10 +8,14 @@ COPY . .
 # origin, which next.config.ts's rewrites() then proxies to the backend
 # (see BACKEND_URL below, set at container *run* time, not here).
 ENV NEXT_PUBLIC_API_URL=/api
+# Clerk-Publishable-Key: NEXT_PUBLIC_* wird beim Build ins Bundle eingebaut, kommt daher als Build-Arg
+# (compose.deployment.yml). Der Secret-Key (CLERK_SECRET_KEY) wird erst zur Laufzeit gelesen.
+ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+ENV NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 RUN yarn build
 
 # Stage 2: Run
-FROM node:20-alpine AS run-stage
+FROM node:22-alpine AS run-stage
 WORKDIR /app
 ENV NODE_ENV=production
 # `output: "standalone"` (next.config.ts) already produces a pruned
@@ -27,7 +31,7 @@ ENV PORT=3000
 # Docker sets HOSTNAME to the container id, which server.js would bind to - a
 # single IP, unreachable from outside the container (proxy -> 502).
 ENV HOSTNAME=0.0.0.0
-# Which backend to proxy /api, /oauth2, /login/oauth2 to - overridden per
+# Which backend to proxy /api to - overridden per
 # environment (backend-dev / backend-prod) via the container's BACKEND_URL
 # env var, e.g. http://backend-prod:8080. Falls back to localhost:8080 if
 # unset (next.config.ts).
