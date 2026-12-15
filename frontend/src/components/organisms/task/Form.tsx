@@ -13,6 +13,7 @@ import FormDurationField from "@/components/molecules/form/FormDurationField";
 import FormSelector from "@/components/molecules/form/FormSelector";
 import FormReminderLeadTimeField from "@/components/molecules/form/FormReminderLeadTimeField";
 import ProjectSelector from "@/components/molecules/form/ProjectSelector";
+import { GROUPS_ENABLED } from "@/constants/features";
 import { toDateOnlyString } from "@/utils/formatDate";
 import { roundUpToQuarterHour } from "@/utils/taskFormDefaults";
 import type { ReminderLeadTime } from "@/types/notifications";
@@ -141,7 +142,7 @@ export function TaskDetailFields({ values }: DetailFieldsProps) {
         }
       />
       <FormDurationField />
-      <ProjectSelector />
+      {GROUPS_ENABLED && <ProjectSelector />}
       <FormDateTimeField label="Start" />
       <FormReminderLeadTimeField />
     </>

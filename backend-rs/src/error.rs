@@ -5,6 +5,7 @@
 
 use axum::{
     Json,
+    extract::rejection::{JsonRejection, PathRejection, QueryRejection},
     http::StatusCode,
     response::{IntoResponse, Response},
 };
@@ -13,6 +14,10 @@ use serde_json::json;
 /// Fehler, die ein Handler an den Client zurückgeben kann.
 #[derive(Debug)]
 pub enum AppError {
+    /// 400: Ungültige Anfrage (Validierung, fachliche Regel, kaputtes JSON).
+    BadRequest(String),
+    /// 404: Die Ressource existiert nicht (oder gehört jemand anderem).
+    NotFound(String),
     /// 401: Token fehlt oder ist ungültig.
     Unauthorized(&'static str),
     /// 403: Anfrage ist authentifiziert, aber nicht erlaubt.
@@ -27,13 +32,20 @@ pub enum AppError {
 
 impl AppError {
     /// Status und Meldung für die Antwort.
-    fn parts(&self) -> (StatusCode, &'static str) {
+    fn parts(&self) -> (StatusCode, String) {
         match self {
-            Self::Unauthorized(message) => (StatusCode::UNAUTHORIZED, message),
-            Self::Forbidden(message) => (StatusCode::FORBIDDEN, message),
-            Self::Conflict(message) => (StatusCode::CONFLICT, message),
-            Self::ServiceUnavailable(message) => (StatusCode::SERVICE_UNAVAILABLE, message),
-            Self::Internal => (StatusCode::INTERNAL_SERVER_ERROR, "Interner Serverfehler"),
+            Self::BadRequest(message) => (StatusCode::BAD_REQUEST, message.clone()),
+            Self::NotFound(message) => (StatusCode::NOT_FOUND, message.clone()),
+            Self::Unauthorized(message) => (StatusCode::UNAUTHORIZED, message.to_string()),
+            Self::Forbidden(message) => (StatusCode::FORBIDDEN, message.to_string()),
+            Self::Conflict(message) => (StatusCode::CONFLICT, message.to_string()),
+            Self::ServiceUnavailable(message) => {
+                (StatusCode::SERVICE_UNAVAILABLE, message.to_string())
+            }
+            Self::Internal => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Interner Serverfehler".to_string(),
+            ),
         }
     }
 }
@@ -56,5 +68,26 @@ impl From<sqlx::Error> for AppError {
     fn from(error: sqlx::Error) -> Self {
         tracing::error!("DB-Fehler: {error}");
         Self::Internal
+    }
+}
+
+/// Kaputtes oder unvollständiges JSON (auch ein unbekannter Enum-Wert) ergibt 400.
+impl From<JsonRejection> for AppError {
+    fn from(_: JsonRejection) -> Self {
+        Self::BadRequest("Request body contains invalid JSON".into())
+    }
+}
+
+/// Ungültiger Pfad-Parameter (z. B. keine UUID) ergibt 400.
+impl From<PathRejection> for AppError {
+    fn from(_: PathRejection) -> Self {
+        Self::BadRequest("Ungültiger Pfad-Parameter".into())
+    }
+}
+
+/// Ungültiger Query-Parameter (z. B. `archived=abc`) ergibt 400.
+impl From<QueryRejection> for AppError {
+    fn from(_: QueryRejection) -> Self {
+        Self::BadRequest("Ungültiger Query-Parameter".into())
     }
 }

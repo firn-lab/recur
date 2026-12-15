@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE task SET name = COALESCE($3, name),\n                         category = COALESCE($4, category),\n                         frequency = COALESCE($5, frequency),\n                         description = COALESCE($6, description),\n                         date_until = COALESCE($7, date_until),\n                         duration_minutes = COALESCE($8, duration_minutes),\n                         start_time = COALESCE($9, start_time),\n                         is_favorite = COALESCE($10, is_favorite),\n                         is_archived = COALESCE($11, is_archived),\n                         updated_at = $12\n         WHERE id = $1 AND user_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Timestamp",
+        "Int4",
+        "Timestamp",
+        "Bool",
+        "Bool",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "df484f68f202a43618024e250c8a71c72f2290dbbdb5e0f249dbab6e7403edd0"
+}

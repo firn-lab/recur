@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT frequency, date_created, is_archived FROM task\n         WHERE id = $1 AND user_id = $2 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "frequency",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "frequency"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "date_created",
+        "type_info": "Timestamp",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "date_created"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "is_archived",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "is_archived"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "12f87551655692ed76480679f6ac7b105d9a2b84f9b791284b7bf3019e6b09f2"
+}

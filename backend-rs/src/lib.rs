@@ -11,11 +11,18 @@ pub mod clerk;
 pub mod config;
 pub mod db;
 pub mod error;
+pub mod extract;
+pub mod tasks;
 pub mod users;
 
 use std::sync::Arc;
 
-use axum::{Json, Router, extract::State, http::StatusCode, routing::get};
+use axum::{
+    Json, Router,
+    extract::State,
+    http::StatusCode,
+    routing::{get, put},
+};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower_http::trace::TraceLayer;
@@ -42,6 +49,26 @@ pub fn app(state: AppState) -> Router {
     Router::new()
         .route("/api/health", get(health))
         .route("/api/auth/me", get(users::me))
+        .route(
+            "/api/task",
+            get(tasks::list)
+                .post(tasks::create)
+                .delete(tasks::delete_all),
+        )
+        .route(
+            "/api/task/{id}",
+            get(tasks::get_one)
+                .patch(tasks::patch)
+                .delete(tasks::delete_one),
+        )
+        .route(
+            "/api/task/{id}/completions/{date}",
+            put(tasks::add_completion).delete(tasks::remove_completion),
+        )
+        .route(
+            "/api/task/{id}/reminder-lead-time",
+            put(tasks::set_reminder_lead_time),
+        )
         .layer(TraceLayer::new_for_http())
         .with_state(state)
 }

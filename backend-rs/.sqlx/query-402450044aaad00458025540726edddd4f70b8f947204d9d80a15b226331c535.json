@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM task_reminder_override WHERE task_id IN\n         (SELECT id FROM task WHERE user_id = $1 AND ($2::uuid IS NULL OR id = $2))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "402450044aaad00458025540726edddd4f70b8f947204d9d80a15b226331c535"
+}
