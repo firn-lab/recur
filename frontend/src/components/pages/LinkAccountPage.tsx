@@ -116,14 +116,6 @@ function LinkAccountPage() {
                           touched.password ? errors.password : undefined
                         }
                       />
-                      <Button
-                        type="button"
-                        variant="link"
-                        className="p-0 self-end"
-                        onClick={() => router.push("/forgot-password")}
-                      >
-                        Passwort vergessen?
-                      </Button>
                     </div>
                   )}
 

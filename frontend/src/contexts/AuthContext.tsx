@@ -7,24 +7,16 @@ import {
   type ReactNode,
 } from "react";
 import {
-  register as registerService,
-  login as loginService,
   getCurrentUser,
   logout as logoutService,
 } from "../services/authService";
-import type {
-  UserResponse,
-  RegisterRequest,
-  LoginRequest,
-} from "../types/auth";
+import type { UserResponse } from "../types/auth";
 
 type AuthContextValue = {
   user: UserResponse | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
-  login: (request: LoginRequest) => Promise<void>;
-  register: (request: RegisterRequest) => Promise<void>;
   completeOAuthLogin: () => Promise<void>;
   logout: () => void;
   updateUser: (user: UserResponse) => void;
@@ -57,34 +49,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, []);
-
-  const login = useCallback(async (request: LoginRequest) => {
-    setError(null);
-    try {
-      const response = await loginService(request);
-      setUser(response.user);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Login failed";
-      setError(message);
-      throw err;
-    }
-  }, []);
-
-  // E-Mail-Verifizierung ist temporär umgangen (#128) - Registrierung
-  // startet direkt eine Session wie vor #110 (siehe AuthService#register
-  // im Backend).
-  const register = useCallback(async (request: RegisterRequest) => {
-    setError(null);
-    try {
-      const response = await registerService(request);
-      setUser(response.user);
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Registration failed";
-      setError(message);
-      throw err;
-    }
   }, []);
 
   // Access-Token wurde bereits von exchangeOAuth2Token als HttpOnly-Cookie
@@ -123,8 +87,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isAuthenticated: !!user,
     isLoading,
     error,
-    login,
-    register,
     completeOAuthLogin,
     logout,
     updateUser,

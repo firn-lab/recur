@@ -19,9 +19,9 @@ const OAUTH_ERRORS: Record<
   LINK_DECLINED: {
     status: 409,
     message:
-      "Account mit dieser E-Mail existiert bereits, bitte verknüpfen oder andere E-Mail verwenden.",
-    buttonText: "Zurück zur Registrierung",
-    target: "/register",
+      "Account mit dieser E-Mail existiert bereits und wurde nicht verknüpft.",
+    buttonText: "Zurück zum Login",
+    target: "/login",
   },
 };
 
