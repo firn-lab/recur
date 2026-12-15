@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Check } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,10 +17,10 @@ import TaskCardMenu from "./TaskCardMenu";
 import TaskDescription from "@/components/atoms/task/TaskDescription";
 import TaskTimeFrame from "@/components/atoms/task/TaskTimeFrame";
 import TaskTitle from "@/components/atoms/task/TaskTitle";
-import ProgressIndicator from "@/components/atoms/ProgressIndicator";
+import ProgressSegments from "@/components/atoms/ProgressSegments/ProgressSegments";
 import TaskDetailDialog from "@/components/organisms/dialogs/TaskDetailDialog";
 import useTaskCard from "@/hooks/useTaskCard";
-import { categoryLabels } from "@/lib/taskCategoryStyles";
+import { categoryLabels, frequencyLabels } from "@/lib/taskCategoryStyles";
 import { categoryDot } from "@/utils/calendarGrid";
 import { useTasksContext } from "@/contexts/TasksContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -159,108 +160,107 @@ function TaskCard({
         }
       }}
     >
-      <CardHeader
-        className="flex flex-row items-center justify-between gap-4"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <ProgressIndicator value={clampedProgress} />
-        <div className="flex items-center gap-2">
-          {!selectMode && !isArchivedForCurrentUser(task) && (
-            <Button
-              size="sm"
-              variant={doneForCurrentPeriod ? "outline" : "default"}
-              // Geteilte Projekt-Tasks (ausserhalb von #152) behalten die alte
-              // Sperre; persönliche Tasks sind stattdessen toggle-bar (Klick
-              // macht das Häkchen wieder rückgängig).
-              disabled={Boolean(task.project) && doneForCurrentPeriod}
-              onClick={handleDone}
-              title={
-                !task.project && doneForCurrentPeriod
-                  ? "Klicken, um rückgängig zu machen"
-                  : undefined
-              }
-            >
-              {doneForCurrentPeriod ? "Erledigt" : "Abhaken"}
-            </Button>
-          )}
-          {selectMode ? (
-            <Checkbox
-              checked={selected}
-              onCheckedChange={() => onToggleSelect?.()}
-              aria-label={selected ? "Aufgabe abwählen" : "Aufgabe auswählen"}
+      <CardContent className="flex flex-1 flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <span
+              className={cn(
+                "size-1.5 shrink-0 rounded-full",
+                categoryDot[task.category],
+              )}
             />
-          ) : (
-            <TaskCardMenu
-              task={task}
-              onToggleMenu={handleToggleMenu}
-              onToggleEdit={handleToggleEdit}
-              onToggleArchive={handleToggleArchive}
-              onDelete={handleDelete}
-              onResetProgress={handleResetProgress}
-              onTaskUpdated={onTaskUpdated}
-              isArchived={isArchivedForCurrentUser(task)}
-              canEdit={canEditTask}
+            <span className="truncate">
+              {categoryLabels[task.category]} ·{" "}
+              {frequencyLabels[task.frequency]}
+            </span>
+            {task.project &&
+              (groupMembers.length > 0 ? (
+                <div className="flex -space-x-1.5" title={task.project.name}>
+                  {visibleGroupMembers.map((member) => (
+                    <Avatar
+                      key={member.id}
+                      size="sm"
+                      className={cn(
+                        "ring-2",
+                        member.id === user?.id
+                          ? "ring-foreground"
+                          : "ring-background",
+                      )}
+                      title={`${member.firstName} ${member.lastName}`}
+                    >
+                      <AvatarImage src={member.avatarUrl ?? undefined} />
+                      <AvatarFallback>
+                        {`${member.firstName[0] ?? ""}${member.lastName[0] ?? ""}`.toUpperCase()}
+                      </AvatarFallback>
+                      {projectGroup?.createdBy?.id === member.id && (
+                        <AvatarBadge className="top-0 right-0 bottom-auto text-[8px]">
+                          A
+                        </AvatarBadge>
+                      )}
+                    </Avatar>
+                  ))}
+                  {overflowMemberCount > 0 && (
+                    <AvatarGroupCount className="size-6 text-[10px] ring-2 ring-background">
+                      +{overflowMemberCount}
+                    </AvatarGroupCount>
+                  )}
+                </div>
+              ) : (
+                <span className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">
+                  {task.project.name}
+                </span>
+              ))}
+          </div>
+          <div
+            className="flex shrink-0 items-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <TaskFavorite
+              isFavorite={task.isFavorite || false}
+              onClick={handleToggleFavorite}
             />
-          )}
-        </div>
-      </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-          <span
-            className={cn("size-1.5 rounded-full", categoryDot[task.category])}
-          />
-          {categoryLabels[task.category]}
-          {task.project &&
-            (groupMembers.length > 0 ? (
-              <div className="flex -space-x-1.5" title={task.project.name}>
-                {visibleGroupMembers.map((member) => (
-                  <Avatar
-                    key={member.id}
-                    size="sm"
-                    className={cn(
-                      "ring-2",
-                      member.id === user?.id
-                        ? "ring-foreground"
-                        : "ring-background",
-                    )}
-                    title={`${member.firstName} ${member.lastName}`}
-                  >
-                    <AvatarImage src={member.avatarUrl ?? undefined} />
-                    <AvatarFallback>
-                      {`${member.firstName[0] ?? ""}${member.lastName[0] ?? ""}`.toUpperCase()}
-                    </AvatarFallback>
-                    {projectGroup?.createdBy?.id === member.id && (
-                      <AvatarBadge className="top-0 right-0 bottom-auto text-[8px]">
-                        A
-                      </AvatarBadge>
-                    )}
-                  </Avatar>
-                ))}
-                {overflowMemberCount > 0 && (
-                  <AvatarGroupCount className="size-6 text-[10px] ring-2 ring-background">
-                    +{overflowMemberCount}
-                  </AvatarGroupCount>
-                )}
-              </div>
+            {selectMode ? (
+              <Checkbox
+                checked={selected}
+                onCheckedChange={() => onToggleSelect?.()}
+                aria-label={selected ? "Aufgabe abwählen" : "Aufgabe auswählen"}
+              />
             ) : (
-              <span className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">
-                {task.project.name}
-              </span>
-            ))}
+              <TaskCardMenu
+                task={task}
+                onToggleMenu={handleToggleMenu}
+                onToggleEdit={handleToggleEdit}
+                onToggleArchive={handleToggleArchive}
+                onDelete={handleDelete}
+                onResetProgress={handleResetProgress}
+                onTaskUpdated={onTaskUpdated}
+                isArchived={isArchivedForCurrentUser(task)}
+                canEdit={canEditTask}
+              />
+            )}
+          </div>
         </div>
-        <div className="line-clamp-1">
-          <TaskTitle title={task.name} />
-        </div>
-        <div className="line-clamp-2 flex-1">
-          <TaskDescription description={task.description} />
-        </div>
-        <div className="mt-auto flex items-center gap-4 justify-between">
+        <div className="flex flex-col gap-1">
+          <div className="line-clamp-1">
+            <TaskTitle title={task.name} />
+          </div>
+          <div className="line-clamp-1">
+            <TaskDescription description={task.description} />
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <TaskTimeFrame
               start={task.startTime ?? null}
               end={task.dateUntil}
             />
             {overdue && <OverdueBadge />}
+          </div>
+        </div>
+        <div className="mt-auto flex items-end justify-between gap-4 pt-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <ProgressSegments value={clampedProgress} />
+            <span className="text-xs text-muted-foreground">
+              {Math.round(clampedProgress)} %
+            </span>
           </div>
           <div className="flex items-center gap-2">
             {task.project &&
@@ -293,10 +293,30 @@ function TaskCard({
                 </AvatarFallback>
               </Avatar>
             )}
-            <TaskFavorite
-              isFavorite={task.isFavorite || false}
-              onClick={handleToggleFavorite}
-            />
+            {!selectMode && !isArchivedForCurrentUser(task) && (
+              <div onClick={(e) => e.stopPropagation()}>
+                <Button
+                  size="icon"
+                  variant={doneForCurrentPeriod ? "default" : "outline"}
+                  className="size-10 rounded-full"
+                  // Geteilte Projekt-Tasks (ausserhalb von #152) behalten die alte
+                  // Sperre; persönliche Tasks sind stattdessen toggle-bar (Klick
+                  // macht das Häkchen wieder rückgängig).
+                  disabled={Boolean(task.project) && doneForCurrentPeriod}
+                  onClick={handleDone}
+                  aria-label={
+                    doneForCurrentPeriod ? "Erledigt, rückgängig machen" : "Abhaken"
+                  }
+                  title={
+                    !task.project && doneForCurrentPeriod
+                      ? "Klicken, um rückgängig zu machen"
+                      : undefined
+                  }
+                >
+                  <Check />
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       </CardContent>
