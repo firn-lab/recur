@@ -1,21 +1,37 @@
-//! Integrationstest für `GET /api/health`.
+//! Integrationstests für `GET /api/health`.
 
 use axum::{
     body::Body,
     http::{Request, StatusCode},
 };
 use http_body_util::BodyExt;
+use sqlx::PgPool;
 use tower::ServiceExt;
 
-#[tokio::test]
-async fn health_returns_up() {
-    // `oneshot` ruft den Router direkt auf, ohne Server und Port.
-    let response = recur_backend::app()
+/// Ruft `/api/health` direkt am Router auf (`oneshot`, ohne Server und Port)
+/// und gibt Status und Body zurück.
+async fn get_health(pool: PgPool) -> (StatusCode, String) {
+    let response = recur_backend::app(pool)
         .oneshot(Request::get("/api/health").body(Body::empty()).unwrap())
         .await
         .unwrap();
-
-    assert_eq!(response.status(), StatusCode::OK);
+    let status = response.status();
     let body = response.into_body().collect().await.unwrap().to_bytes();
-    assert_eq!(&body[..], br#"{"status":"UP"}"#);
+    (status, String::from_utf8(body.to_vec()).unwrap())
+}
+
+// `sqlx::test` legt pro Test eine eigene leere DB an und gibt einen Pool darauf.
+#[sqlx::test(migrations = false)]
+async fn health_returns_up(pool: PgPool) {
+    let (status, body) = get_health(pool).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body, r#"{"status":"UP"}"#);
+}
+
+#[sqlx::test(migrations = false)]
+async fn health_returns_down_when_db_is_unreachable(pool: PgPool) {
+    pool.close().await;
+    let (status, body) = get_health(pool).await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(body, r#"{"status":"DOWN"}"#);
 }

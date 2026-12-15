@@ -39,3 +39,13 @@ Im Code: `app()` in `lib.rs`.
 `router.oneshot(request)` (aus `tower::ServiceExt`) ruft den Router direkt auf und liefert die Antwort. Kein Port, kein HTTP, schnell.
 
 Im Code: `tests/health.rs`.
+
+## sqlx: Pool, `query!` und Migrationen (Etappe 2)
+
+- **`PgPool`** ist eine Menge wiederverwendbarer DB-Verbindungen (Spring: HikariCP). Er ist billig zu klonen (`Clone` kopiert nur einen Zeiger) und darf deshalb von vielen Handlern gleichzeitig benutzt werden.
+- **Axum-State:** `Router::with_state(pool)` hinterlegt den Pool, ein Handler holt ihn mit dem Extractor `State<PgPool>` (Spring: `@Autowired`).
+- **`sqlx::query!`** ist ein Makro: Beim Kompilieren verbindet es sich mit der DB (`DATABASE_URL`) und prüft SQL, Spaltennamen und Typen. Ein Tippfehler im SQL ist ein Compile-Fehler, kein Laufzeitfehler. Damit CI und Docker ohne DB bauen, speichert `cargo sqlx prepare` die Ergebnisse in `.sqlx/` (`SQLX_OFFLINE=true`).
+- **Migrationen:** SQL-Dateien in `migrations/`, nummeriert. `sqlx::migrate!()` bettet sie beim Kompilieren ins Binary ein, `.run(&pool)` wendet die noch fehlenden an und merkt sich das in der Tabelle `_sqlx_migrations`. Eine bereits angewendete Datei darf nie geändert werden (Prüfsumme), Änderungen sind immer eine neue Datei.
+- **`#[sqlx::test]`** legt für jeden Test eine frische DB an und löscht sie danach wieder. Der Test bekommt dafür den Pool als Parameter.
+
+Im Code: `src/db.rs`, `health()` in `src/lib.rs`, `tests/migrations.rs`.
