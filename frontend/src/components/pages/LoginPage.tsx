@@ -1,15 +1,21 @@
-import LoginForm from "@/components/organisms/auth/LoginForm";
+import { SignIn } from "@clerk/nextjs";
 import LegalFooterLinks from "@/components/molecules/LegalFooterLinks";
-import { Card, CardContent } from "../ui/card";
 
+/** Anmeldung (nur Google) über Clerks vorgefertigte Komponente, im Theme der App gestaltet. */
 function LoginPage() {
   return (
     <div className="flex min-h-svh flex-col items-center justify-center w-full h-full px-4 py-8">
-      <Card className="w-full max-w-md border-none shadow-lg">
-        <CardContent className="p-6">
-          <LoginForm />
-        </CardContent>
-      </Card>
+      <SignIn
+        routing="hash"
+        appearance={{
+          variables: {
+            colorPrimary: "var(--primary)",
+            colorBackground: "var(--card)",
+            colorForeground: "var(--card-foreground)",
+            borderRadius: "var(--radius)",
+          },
+        }}
+      />
       <LegalFooterLinks />
     </div>
   );

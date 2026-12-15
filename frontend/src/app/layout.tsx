@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Geist } from "next/font/google";
+import { ClerkProvider } from "@clerk/nextjs";
+import { deDE } from "@clerk/localizations";
 import "@/globals.css";
 import DesktopTitleBar from "@/components/molecules/DesktopTitleBar";
 import Providers from "./providers";
@@ -54,8 +56,15 @@ function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
-        <DesktopTitleBar />
-        <Providers>{children}</Providers>
+        <ClerkProvider
+          localization={deDE}
+          signInUrl="/login"
+          signInFallbackRedirectUrl="/"
+          afterSignOutUrl="/login"
+        >
+          <DesktopTitleBar />
+          <Providers>{children}</Providers>
+        </ClerkProvider>
       </body>
     </html>
   );
