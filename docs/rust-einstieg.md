@@ -93,3 +93,13 @@ Im Code: `src/users.rs`, `src/notification_settings.rs`, `migrations/0004_user_d
 
 Im Code: `src/push.rs`, `src/reminders.rs`, `src/subscriptions.rs`, `tests/push.rs`.
 
+
+## Vergleichstest gegen ein zweites Backend (Etappe 7)
+
+- **`#[ignore]`** nimmt einen Test aus dem normalen `cargo test` heraus. Er läuft nur mit `cargo test -- --ignored`. Sinnvoll für Tests, die langsam sind oder externe Werkzeuge brauchen (hier Java und Gradle).
+- **Prozess starten:** `std::process::Command` startet Spring als Kindprozess. `Child` wird in einem Struct mit `Drop` verpackt, das den Prozess beendet. So bleibt auch nach einem fehlgeschlagenen Test kein Java im Hintergrund.
+- **Beide Backends, eine Schnittstelle:** Ein `enum Target` mit zwei Varianten (Rust direkt am Router, Spring über HTTP) und einer Methode `call`. `match` verteilt den Aufruf. Das ist die übliche Art in Rust, zwei Varianten zu vereinen, ohne ein Trait einzuführen.
+- **JSON normalisieren:** `serde_json::Value` lässt sich rekursiv durchlaufen. IDs und Zeitstempel unterscheiden sich in jedem Lauf und werden durch Platzhalter ersetzt, bevor verglichen wird.
+- **Dynamisches SQL:** sqlx 0.9 lehnt `format!`-Strings ab. `AssertSqlSafe(...)` sagt dem Compiler, dass man den Text selbst geprüft hat (hier ein Datenbankname aus einer UUID).
+
+Im Code: `tests/compare.rs`.

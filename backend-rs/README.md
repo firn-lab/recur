@@ -61,6 +61,16 @@ cargo test                 # braucht DATABASE_URL, legt pro Test eine eigene Tes
 cargo sqlx prepare --check -- --all-targets
 ```
 
+### Vergleich mit Spring
+
+`tests/compare.rs` startet das alte Spring-Backend und schickt dasselbe Szenario (alle Task-Endpunkte inklusive Fehlerfälle) an Spring und Rust. Die JSON-Antworten werden normalisiert (IDs, Zeitstempel, Listenreihenfolge) und verglichen. Der Test braucht Java 25 und Gradle und ist deshalb mit `#[ignore]` markiert, die CI führt ihn nicht aus:
+
+```sh
+cargo test --test compare -- --ignored --nocapture
+```
+
+Spring läuft dabei auf einer eigenen, temporären Datenbank, in der es sein Schema selbst anlegt. Die Ausgabe von Spring steht in `$TMPDIR/recur-compare-spring.log`. Gewollte Unterschiede stehen mit Begründung in `KNOWN_DIFFS` am Anfang der Datei, jeder andere Unterschied lässt den Test fehlschlagen.
+
 `#![warn(missing_docs)]` ist aktiv: Jedes öffentliche Item braucht einen Doc-Comment (`///`, Module `//!`).
 
 ## Docker
@@ -69,6 +79,8 @@ cargo sqlx prepare --check -- --all-targets
 docker build -t recur-backend-rs backend-rs
 docker run --rm -p 8080:8080 recur-backend-rs
 ```
+
+Die CI baut das Image bei jeder Änderung (ohne Push), damit ein kaputtes Dockerfile früh auffällt.
 
 ## Env-Variablen
 
