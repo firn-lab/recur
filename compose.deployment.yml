@@ -1,38 +1,42 @@
 # Komodo-Stack "recur" auf dem Homeserver: baut aus dem main-Branch, Deploy per GitHub-Push-Webhook.
 # Öffentlich unter https://www.recur.dpdns.org über NPMplus auf dem VPS (firn-lab/homelab), der das Frontend
-# über WireGuard auf 10.10.0.2:3081 erreicht. Backend und DB sind nur intern bzw. per SSH-Tunnel erreichbar,
-# das Frontend leitet /api, /oauth2 und /login/oauth2 an backend weiter (src/proxy.ts).
+# über WireGuard auf 10.10.0.2:3081 erreicht. Backend (Rust/Axum, `backend-rs/`) und DB sind nur intern bzw.
+# per SSH-Tunnel erreichbar, das Frontend leitet /api an backend weiter (src/proxy.ts).
+# Die Anmeldung läuft über Clerk (Dev-Instanz). Das Backend prüft nur Clerk-Tokens und kennt keine Passwörter.
 #
 # Werte kommen aus dem Environment des Stacks in Komodo (nie committen):
-#   DB_PASSWORD, JWT_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PUBLIC_ORIGIN (https://www.recur.dpdns.org)
-# Optional (leer = Mail bzw. Web-Push aus): BREVO_API_KEY, MAIL_FROM, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY
+#   DB_PASSWORD         Passwort der Postgres-Datenbank. Sonderzeichen müssen URL-kodiert sein (steckt in DATABASE_URL).
+#   PUBLIC_ORIGIN       https://www.recur.dpdns.org
+#   CLERK_ISSUER        Frontend-API-URL der Clerk-Instanz (Dashboard -> API Keys), z.B. https://xyz.clerk.accounts.dev
+#   CLERK_SECRET_KEY    sk_test_... (Backend und Frontend)
+#   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY   pk_test_... (wird beim Build ins Frontend eingebaut)
+# Optional (leer = Web-Push aus): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY
 services:
   backend:
-    build: ./backend
+    build: ./backend-rs
     container_name: recur-backend
     restart: unless-stopped
     environment:
-      DB_URL: jdbc:postgresql://db:5432/recur
-      DB_USERNAME: postgres
-      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
-      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID is required}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?GOOGLE_CLIENT_SECRET is required}
-      CORS_ALLOWED_ORIGIN: ${PUBLIC_ORIGIN:?PUBLIC_ORIGIN is required}
-      FRONTEND_URL: ${PUBLIC_ORIGIN:?PUBLIC_ORIGIN is required}
-      BREVO_API_KEY: ${BREVO_API_KEY:-}
-      MAIL_FROM: ${MAIL_FROM:-noreply@recur.dpdns.org}
+      DATABASE_URL: postgres://postgres:${DB_PASSWORD:?DB_PASSWORD is required}@db:5432/recur?options=-csearch_path%3Ddata
+      PORT: 8080
+      CLERK_ISSUER: ${CLERK_ISSUER:?CLERK_ISSUER is required}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:?CLERK_SECRET_KEY is required}
+      CLERK_AUTHORIZED_PARTIES: ${PUBLIC_ORIGIN:?PUBLIC_ORIGIN is required}
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
     depends_on:
       - db
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:?NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY is required}
     container_name: recur-frontend
     restart: unless-stopped
     environment:
       HOSTNAME: 0.0.0.0
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:?CLERK_SECRET_KEY is required}
       NEXT_PUBLIC_API_URL: /api
       BACKEND_URL: http://backend:8080
     ports:

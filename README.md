@@ -2,12 +2,13 @@
 
 **your habits, your way**
 
-Recur is a full-stack habit/task tracker: a Java 25 / Spring Boot 4.0.6
-backend and a React + TypeScript + Next.js frontend, backed by Postgres.
+Recur is a full-stack habit/task tracker: a Rust (Axum) backend and a
+React + TypeScript + Next.js frontend, backed by Postgres. Sign-in runs through
+Clerk.
 
 - Track personal habits and one-off tasks with categories, frequencies and
   due dates.
-- Share projects and tasks with a group via invite links.
+- Web push reminders for due tasks.
 - Calendar (month/week) and list views, favorites, archiving.
 
 ## Repository
@@ -16,9 +17,8 @@ backend and a React + TypeScript + Next.js frontend, backed by Postgres.
 
 ## Stack
 
-- `backend/` — Java 25, Spring Boot 4.0.6, Gradle, Postgres via Spring Data
-  JPA, hybrid JWT + Google OAuth2/OIDC auth. See
-  [`backend/README.md`](backend/README.md).
+- `backend-rs/` — Rust, Axum, sqlx (Postgres), Clerk token verification, web
+  push. See [`backend-rs/README.md`](backend-rs/README.md).
 - `frontend/` — React + TypeScript, Next.js (App Router), Formik + Yup,
   shadcn UI primitives. See [`frontend/README.md`](frontend/README.md).
 - `database/` — Postgres via Docker.
@@ -28,7 +28,7 @@ auth flow, and the frontend's atomic-design structure.
 
 ## Getting started
 
-Prerequisites: Java 25, Node.js with `yarn`, Docker.
+Prerequisites: Rust (stable), Node.js with `yarn`, Docker, a Clerk application.
 
 1. **Database**: from the repo root,
    ```bash
@@ -36,16 +36,17 @@ Prerequisites: Java 25, Node.js with `yarn`, Docker.
    ```
    Postgres runs on host port **5436** (not 5432).
 
-2. **Backend**: in `backend/`, copy `.env.example` to `.env` and fill in
-   `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (see
-   [`backend/README.md`](backend/README.md) for the full list), then
+2. **Backend**: in `backend-rs/`, copy `.env.example` to `.env` and fill in
+   `DATABASE_URL` and the Clerk values (see
+   [`backend-rs/README.md`](backend-rs/README.md) for the full list), then
    ```bash
-   ./gradlew bootRun
+   cargo run
    ```
    Runs on [http://localhost:8080](http://localhost:8080).
 
-3. **Frontend**: in `frontend/`, copy `.env.example` to `.env` and set
-   `NEXT_PUBLIC_API_URL`, then
+3. **Frontend**: in `frontend/`, copy `.env.example` to `.env.local` and set
+   `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and
+   `CLERK_SECRET_KEY`, then
    ```bash
    yarn install
    yarn dev
