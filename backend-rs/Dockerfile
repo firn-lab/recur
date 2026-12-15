@@ -1,4 +1,4 @@
-FROM rust:1-slim AS build
+FROM rust:1-slim-bookworm AS build
 WORKDIR /app
 # query! prüft SQL beim Kompilieren: im Build gibt es keine DB, also gilt der eingecheckte Cache in .sqlx/.
 ENV SQLX_OFFLINE=true
@@ -16,6 +16,9 @@ RUN touch src/main.rs src/lib.rs && cargo build --release --locked
 
 FROM debian:bookworm-slim
 WORKDIR /app
+# HTTPS-Zertifikate für Aufrufe an Clerk (JWKS, Backend API).
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 COPY --from=build /app/target/release/recur-backend /usr/local/bin/recur-backend
 EXPOSE 8080
 ENTRYPOINT ["recur-backend"]

@@ -1,12 +1,10 @@
 //! Startpunkt: liest die Konfiguration aus der Umgebung und startet den Server.
 
-use std::env;
+use std::sync::Arc;
 
+use recur_backend::{AppState, auth::Authenticator, config::Config};
 use tokio::{net::TcpListener, signal};
 use tracing_subscriber::EnvFilter;
-
-/// Port, falls `PORT` nicht gesetzt ist (wie beim Spring-Backend).
-const DEFAULT_PORT: u16 = 8080;
 
 /// `#[tokio::main]` macht aus `async fn main` eine normale `main`, die die
 /// Tokio-Laufzeit startet. Der Rückgabetyp `Result<(), Box<dyn Error>>` erlaubt
@@ -22,22 +20,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
         .init();
 
-    let port = match env::var("PORT") {
-        Ok(value) => value
-            .parse::<u16>()
-            .map_err(|e| format!("PORT '{value}' ist ungültig: {e}"))?,
-        Err(_) => DEFAULT_PORT,
+    // Fehlt eine Pflichtvariable, bricht der Start mit klarer Meldung ab.
+    let config = Config::from_env()?;
+    let pool = recur_backend::db::connect(&config.database_url).await?;
+    recur_backend::db::migrate(&pool).await?;
+    let state = AppState {
+        pool,
+        auth: Arc::new(Authenticator::new(config.auth)),
     };
 
-    // Ohne `DATABASE_URL` gibt es nichts zu tun: sofort mit klarer Meldung abbrechen.
-    let database_url = env::var("DATABASE_URL").map_err(|_| "DATABASE_URL ist nicht gesetzt")?;
-    let pool = recur_backend::db::connect(&database_url).await?;
-    recur_backend::db::migrate(&pool).await?;
+    let listener = TcpListener::bind(("0.0.0.0", config.port)).await?;
+    tracing::info!("Server läuft auf Port {}", config.port);
 
-    let listener = TcpListener::bind(("0.0.0.0", port)).await?;
-    tracing::info!("Server läuft auf Port {port}");
-
-    axum::serve(listener, recur_backend::app(pool))
+    axum::serve(listener, recur_backend::app(state))
         .with_graceful_shutdown(shutdown_signal())
         .await?;
     Ok(())

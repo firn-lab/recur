@@ -1,6 +1,9 @@
 //! Tests für `migrations/0001_baseline.sql`: Sie muss sowohl auf einer leeren DB
 //! als auch auf dem bestehenden Hibernate-Schema laufen.
 
+mod common;
+
+use common::app_pool;
 use sqlx::{PgPool, Row, raw_sql};
 
 /// Die Tabellen, die die Baseline für den MVP anlegt.
@@ -13,13 +16,6 @@ const MVP_TABLES: [&str; 7] = [
     "push_subscription",
     "notification_log",
 ];
-
-/// Pool mit demselben `search_path=data` wie im echten Betrieb, auf der Test-DB.
-async fn app_pool(test_pool: &PgPool) -> PgPool {
-    recur_backend::db::connect_with(test_pool.connect_options().as_ref().clone())
-        .await
-        .unwrap()
-}
 
 async fn table_count(pool: &PgPool) -> i64 {
     sqlx::query(
