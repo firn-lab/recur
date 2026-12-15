@@ -167,7 +167,7 @@ function Sidebar({
       <div
         data-slot="sidebar"
         className={cn(
-          "flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground backdrop-blur-xl backdrop-saturate-150",
+          "flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground border-r border-white/30 backdrop-blur-2xl backdrop-saturate-200 dark:border-white/10",
           className,
         )}
         {...props}

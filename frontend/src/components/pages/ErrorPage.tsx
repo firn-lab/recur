@@ -31,7 +31,7 @@ function ErrorPage({
   return (
     <div
       className={cn(
-        "flex w-full flex-col items-center justify-center gap-6 bg-background px-4 py-8",
+        "flex w-full flex-col items-center justify-center gap-6 px-4 py-8",
         fullScreen ? "min-h-svh" : "min-h-[50vh]",
       )}
     >
