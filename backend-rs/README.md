@@ -45,7 +45,7 @@ curl localhost:8080/api/health   # {"status":"UP"}
 
 - Alle Tabellen liegen im Schema `data`. Jede Verbindung setzt `search_path=data`, im SQL steht kein `data.`-Präfix.
 - `migrations/0001_baseline.sql` ist idempotent: Sie legt auf einer leeren DB alles an und lässt die bestehende (von Hibernate erzeugte) Prod-DB unberührt. Altlasten des Spring-Backends werden nicht angefasst.
-- Neue Migration: `cargo sqlx migrate add <name>`, danach `cargo sqlx prepare -- --all-targets` und das geänderte `.sqlx/` mit einchecken. Ohne `.sqlx/` bricht der Docker-Build ab (`SQLX_OFFLINE=true`).
+- Neue Migration: `cargo sqlx migrate add <name>`. Nach jeder Änderung an einer `query!`-Abfrage oder Migration `scripts/prepare-sqlx.sh` ausführen und das geänderte `.sqlx/` mit einchecken. Das Skript nutzt eine frische Wegwerf-DB (Docker) nur mit den Rust-Migrationen, wie CI. Gegen die lokale Entwicklungs-DB (Hibernate-Schema) kann der Cache abweichen und CI scheitert dann an `prepare --check`. Ohne `.sqlx/` bricht der Docker-Build ab (`SQLX_OFFLINE=true`).
 - `sqlx-cli` einmalig installieren: `cargo install sqlx-cli --no-default-features --features postgres,rustls`.
 - Der Pool hat keine TLS-Unterstützung (interne DB im Docker-Netz).
 
