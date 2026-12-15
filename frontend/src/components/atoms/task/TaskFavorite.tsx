@@ -11,7 +11,7 @@ function TaskFavorite({ isFavorite, onClick }: TaskFavoriteProps) {
   return (
     <Button
       variant="ghost"
-      size="icon"
+      size="icon-sm"
       className="hover:bg-accent"
       aria-label={
         isFavorite ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen"
@@ -24,7 +24,7 @@ function TaskFavorite({ isFavorite, onClick }: TaskFavoriteProps) {
     >
       <Heart
         className={cn(
-          "h-5 w-5",
+          "h-4 w-4",
           isFavorite ? "fill-red-500 text-red-500" : "text-muted-foreground",
         )}
       />
