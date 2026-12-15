@@ -1,20 +1,22 @@
 import { useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { revokeRefreshToken } from "@/services/authService";
+import { useSearchParams } from "next/navigation";
+import { useClerk } from "@clerk/nextjs";
 
 const REDIRECT_DELAY_MS = 1200;
 
-/** Revokes the session and holds on this page briefly so the user actually sees why they're being sent to /login, instead of an instant, silent redirect (#145); access/refresh-token cookies are cleared server-side by /auth/logout itself (#160). */
+/** Beendet die Clerk-Session und hält kurz auf dieser Seite, damit der User sieht, warum er nach /login geschickt wird, statt einer sofortigen, stillen Weiterleitung (#145). */
 export function useLogoutRedirect() {
-  const router = useRouter();
+  const { signOut } = useClerk();
   const searchParams = useSearchParams();
   const expired = searchParams.get("reason") === "expired";
 
   useEffect(() => {
-    revokeRefreshToken();
-    const timer = setTimeout(() => router.replace("/login"), REDIRECT_DELAY_MS);
+    const timer = setTimeout(
+      () => void signOut({ redirectUrl: "/login" }),
+      REDIRECT_DELAY_MS,
+    );
     return () => clearTimeout(timer);
-  }, [router]);
+  }, [signOut]);
 
   return {
     title: expired ? "Sitzung abgelaufen" : "Abmeldung läuft…",

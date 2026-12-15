@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM task_completion WHERE task_id IN\n         (SELECT id FROM task WHERE user_id = $1 AND ($2::uuid IS NULL OR id = $2))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "096f5d8594b2760ed73536e24108a232ce4f78f527232030ab4c5f96e037fd83"
+}

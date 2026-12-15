@@ -12,6 +12,7 @@ import { SidebarInset, SidebarProvider } from "../ui/sidebar";
 import AppSidebar from "../organisms/sidebar/AppSidebar";
 import BottomNavigation from "../organisms/BottomNavigation";
 import AppBar from "../molecules/AppBar";
+import { GROUPS_ENABLED } from "@/constants/features";
 
 // Bottom-Nav sitzt fixed über bottom-[calc(env(safe-area-inset-bottom)+1rem)]
 // mit ~3.5rem Eigenhöhe - der Toaster braucht auf Mobile genug Abstand
@@ -22,6 +23,11 @@ type DefaultLayoutProps = {
   children: ReactNode;
   pageTitle?: string;
 };
+
+// Ohne aktivierte Gruppen (Phase 2) entfällt das Ziel "/groups".
+function isEnabledRoute({ path }: { path: string }) {
+  return GROUPS_ENABLED || path !== "/groups";
+}
 
 // Desktop-Sidebar: alle 5 Ziele, unverändert.
 const NAV_ROUTES = [
@@ -51,14 +57,16 @@ function DefaultLayout({ children, pageTitle }: DefaultLayoutProps) {
   const pathname = usePathname();
   const isMobile = useBreakpoint() === "mobile";
 
-  const destinations = NAV_ROUTES.map(({ path, label, icon: Icon }) => ({
-    path,
-    navigate: () => router.push(path),
-    label,
-    icon: Icon,
-  }));
+  const destinations = NAV_ROUTES.filter(isEnabledRoute).map(
+    ({ path, label, icon: Icon }) => ({
+      path,
+      navigate: () => router.push(path),
+      label,
+      icon: Icon,
+    }),
+  );
 
-  const mobileDestinations = MOBILE_NAV_ROUTES.map(
+  const mobileDestinations = MOBILE_NAV_ROUTES.filter(isEnabledRoute).map(
     ({ path, label, icon: Icon }) => ({
       path,
       navigate: () => router.push(path),

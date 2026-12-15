@@ -6,9 +6,8 @@ services:
     env_file:
       - ./backend/.env
     environment:
-      DB_URL: jdbc:postgresql://db:5432/recur
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres
+      # Überschreibt DATABASE_URL aus .env (dort steht localhost:5436 für `cargo run`).
+      DATABASE_URL: postgres://postgres:postgres@db:5432/recur?options=-csearch_path%3Ddata
     ports:
       - "8080:8080"
     depends_on:

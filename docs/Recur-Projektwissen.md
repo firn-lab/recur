@@ -27,21 +27,21 @@ _Stand: 2026-10-02 · Quelle: 74 Chats, 105 Code-Sessions_
 ## Stack & Architektur
 - **Repo:** monorepo-artig, aber flach: `backend/`, `frontend/`, `database/`, `docs/`. Branches `main` (Prod) und `dev` (Integration), PRs gehen auf `dev`. Repo ursprünglich `lelelon225/recur`, dann `hebbie-labs/recur`, laut Projektangabe heute `firn-lab/recur`.
 - **Frontend:**
-  - Next.js App Router (`src/app`, Route Group `(app)` für geschützte Seiten, `src/proxy.ts` für die Proxy-Routen `/api`, `/oauth2`, `/login/oauth2`), Build mit `output: "standalone"`.
+  - Next.js App Router (`src/app`, Route Group `(app)` für geschützte Seiten, `src/proxy.ts` für die Proxy-Route `/api`), Build mit `output: "standalone"`.
   - React 19 + TypeScript, Yarn Classic 1.22. Für einmalige CLIs `npx`, kein `yarn dlx`.
   - Dev-Server `yarn dev` mit Turbopack auf Port 3000. Prüfen mit `yarn lint` und `yarn typecheck`.
   - UI: shadcn/ui mit `style: "base-nova"` (Base UI als Primitives), `baseColor: neutral`, lucide-Icons, Tokens in `globals.css`, `cn()` aus `src/lib/utils.ts`. Alias `@` → `src` muss auch in der Root-`tsconfig.json` stehen, sonst legt die shadcn-CLI einen echten `@`-Ordner an.
   - Bibliotheken: Formik + Yup, Sonner (Toasts, `showErrorToast`), `react-error-boundary`, PWA via `@ducanh2912/next-pwa`.
   - Struktur nach Atomic Design (`components/atoms|molecules|organisms|templates|pages`, `ui/` vendored), daneben `hooks/`, `constants/` (z.B. `taskOptions`), `services/` (`taskService.ts`, `authService.ts`), Contexts (`TasksContext`, `AuthContext`).
-- **Backend (geplant: Rewrite in Rust mit Axum, nur MVP-Umfang, siehe `issues/rust-rewrite-issue.md`; bis zum Cutover gilt der Spring-Stand unten):**
-  - Spring Boot mit Gradle, Java-25-Toolchain, spring-web 7.x. Spring Security, JWT (jjwt), OAuth2-Client (Google), JPA/Hibernate mit `ddl-auto=update` (keine Migrationen), DevTools.
-  - Mailversand über `RestClient` an Brevo (`POST /v3/smtp/email`).
-  - Paketstruktur nach Domänen: `ch.noseryoung.domain.recur.<task|group|notification|auth>.{controller,service,repository,model,dto,enums,exceptions}`.
-  - Wichtige Entities: `Task`, `task_completion`, `User`/`app_user` (provider LOCAL/GOOGLE), `Project`/Gruppe, `NotificationSettings`, `UserPrivacySettings`, `VerificationToken`, `PasswordResetToken`, `RefreshToken`, `notification_log`.
-  - Tests: `AuthServiceTest`, `TaskServiceTest`, `JwtServiceTest`. `RecurApplicationTests` schlägt schon länger fehl (bekannt).
+- **Backend (Rust/Axum, `backend/`, seit #296; das frühere Spring-Backend ist entfernt, die Historie liegt in Git):**
+  - Axum 0.8, tokio, sqlx 0.9 mit `query!`-Makros und eingechecktem `.sqlx/`-Cache, Migrationen in `backend/migrations/` (laufen beim Start, die Baseline ist idempotent und läuft auch auf dem alten Hibernate-Schema).
+  - Auth über Clerk: Bearer-Token (RS256, JWKS-Cache), `azp`-Prüfung, beim ersten Login Profil von der Clerk Backend API und Verknüpfung bestehender Konten per verifizierter E-Mail. Konto löschen: DB-Transaktion, danach Clerk-User.
+  - Web-Push (`web-push-native`, VAPID) mit Scheduler als tokio-Task (alle 15 Minuten, Advisory-Lock). E-Mail-Versand gibt es nicht mehr.
+  - Tabellen: `app_user`, `task`, `task_completion`, `task_reminder_override`, `notification_settings`, `push_subscription`, `notification_log`. Gruppen und Projekte sind im MVP nicht mehr im Backend.
+  - Tests: Integrationstests mit Mock-Clerk und echtem Postgres (`cargo test`), siehe `backend/README.md`. Einstieg in Rust: `docs/rust-einstieg.md`.
 - **Datenbank:** PostgreSQL 16 (alpine) im Docker-Container. Lokal auf Port 5436, DB `recur`, Schema `data`. Seed über `create.sql` und CSV mit `COPY`. Auf dem Server ist die Dev-DB nur unter `127.0.0.1:5480` erreichbar.
-- **Lokal:** `docker compose up -d db`, dann `./gradlew bootRun` (Port 8080) und `yarn dev`. `docker compose down -v` setzt die Volumes zurück. Wenn `gradlew` nicht ausführbar ist, mit `bash gradlew` starten statt `chmod`.
-- **Env-Variablen** (Werte in `backend/.env` bzw. `/srv/recur/.env`, nicht hier): `JWT_SECRET`, `GOOGLE_CLIENT_ID/SECRET`, `DB_*`, `FRONTEND_URL` (aus `DEV_/PROD_PUBLIC_ORIGIN`), `BREVO_API_KEY`, `MAIL_FROM=noreply@recur.dpdns.org`, `VAPID_PUBLIC_KEY/PRIVATE_KEY` (je Umgebung ein eigenes Paar), Notifications-Kill-Switch.
+- **Lokal:** `docker compose up -d db`, dann `cargo run` in `backend/` (Port 8080) und `yarn dev`. `docker compose down -v` setzt die Volumes zurück.
+- **Env-Variablen** (Werte in `backend/.env` bzw. im Komodo-Stack, nicht hier): Backend `DATABASE_URL`, `PORT`, `CLERK_ISSUER`, `CLERK_SECRET_KEY`, `CLERK_AUTHORIZED_PARTIES`, `VAPID_PUBLIC_KEY/PRIVATE_KEY` (je Umgebung ein eigenes Paar, leer = Push aus). Frontend `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (Build-Arg), `CLERK_SECRET_KEY`.
 - **Deployment:**
   - `.github/workflows/deploy.yml`: Der `build`-Job läuft auf `ubuntu-latest` und pusht die Images nach GHCR. Die Jobs `deploy-dev`, `deploy-prod` und `deploy-www` laufen auf dem self-hosted Runner (`homelab`), den mehrere Repos teilen.
   - Push auf `dev` → dev-Umgebung, Tag `v*` bzw. `main` → prod.
@@ -80,10 +80,10 @@ _Stand: 2026-10-02 · Quelle: 74 Chats, 105 Code-Sessions_
 
 ## Scope (MVP, Stand 2026-12-15)
 - **Zweck:** Habit-Tracker für wiederkehrende Aufgaben mit Fortschritt, schlank und mobil, öffentliches Produkt für einzelne Nutzer. Abgrenzung zu Vikunja: echte Habits mit Rhythmus und Fortschritt.
-- **Im MVP:** Habits mit Fortschritt, Web-Push-Erinnerungen, Archiv, Kalender, Google-Login über Clerk (noch zu prüfen), Web + PWA, Legal-Seiten.
+- **Im MVP:** Habits mit Fortschritt, Web-Push-Erinnerungen, Archiv, Kalender, Login mit Google oder E-Mail/Passwort über Clerk, Web + PWA, Legal-Seiten.
 - **Später:** Gruppen/Projekte, Favoriten, Gravatar und Profilbild-Upload.
-- **Gestrichen:** E-Mail-Versand, E-Mail/Passwort-Login, Konto-Verknüpfen (#236), Desktop-App.
-- **Offen:** Clerk mit Spring-Token-Prüfung und Prod-Domain, Umgang mit bestehenden LOCAL-Konten. Details: `scope/Recur-Scope-MVP.md`.
+- **Gestrichen:** eigener E-Mail-Versand (Clerk versendet seine Mails selbst), eigener E-Mail/Passwort-Login im Backend (läuft über Clerk), Konto-Verknüpfen (#236), Desktop-App.
+- **Offen:** Prod-Domain für eine Clerk-Production-Instanz (Prod nutzt vorerst die Dev-Instanz). Bestehende LOCAL-Konten werden beim ersten Login per verifizierter E-Mail verknüpft, das Passwort setzen sie über Clerk neu. Details: `docs/Recur-Scope-MVP.md`.
 
 ## Offene Punkte
 - Rust-Rewrite des Backends (Axum, Code ausführlich dokumentiert, da Leon wenig Rust-Erfahrung hat). Issue im Entwurf. Offen: Clerk-Token-Prüfung, sqlx vs. SeaORM, Datenmigration. Nach dem Cutover Stack-Abschnitt und `CLAUDE.md` anpassen.
@@ -100,9 +100,9 @@ _Stand: 2026-10-02 · Quelle: 74 Chats, 105 Code-Sessions_
 - #123: Corporate Design und eventuelles Rebranding. Ein Name ist nicht entschieden, die Domain recur.com ist zu teuer. Ideen: Keystone, Kindling, iterra, recurra. Der lokale Branch dazu ist ungemergt.
 - #219 Auth-Domain und Abschluss von #215 prüfen. Settings-Zuordnung (Privacy unter auth oder eigene Domäne) weicht vom Issue ab.
 - Restliche `columnDefinition = "boolean default …"` in `Project`, `User`, `UserPrivacySettings`, `Task` können dieselbe Hibernate-WARN auslösen.
-- Brevo: echten `BREVO_API_KEY` auf dem Server eintragen (Platzhalter gesetzt). Offsite-Backup mit rclone einrichten, die Prod-DB fehlt im Backup, solange `recur-db-prod` nicht läuft.
+- Offsite-Backup mit rclone einrichten, die Prod-DB fehlt im Backup, solange `recur-db-prod` nicht läuft.
 - Login mit GitHub (Branch `feature/199-login-or-register-with-github`, nie als PR).
-- Doppelte Deploy-Topologie (`docker-compose.yml` vs. `compose.deployment.yml`) und Leftover `backend/src/main/resources/static/index.html`.
+- Doppelte Deploy-Topologie (`docker-compose.yml` vs. `compose.deployment.yml`).
 
 ## Links
 - https://github.com/hebbie-labs/recur (früher https://github.com/lelelon225/recur)

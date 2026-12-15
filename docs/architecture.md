@@ -7,40 +7,39 @@ system fits together.)
 
 ## Overview
 
-Three pieces, run independently: a Spring Boot API, a Next.js frontend, and
-Postgres. The frontend never talks to Postgres directly — everything goes
-through the API. See the root [`README.md`](../README.md) for how to run
-them locally.
+Three pieces, run independently: a Rust (Axum) API, a Next.js frontend, and
+Postgres. Sign-in is handled by Clerk (hosted). The frontend never talks to
+Postgres directly — everything goes through the API. See the root
+[`README.md`](../README.md) for how to run them locally.
 
 ```
-frontend (Next.js, :3000)  --/api, /oauth2, /login/oauth2-->  backend (Spring Boot, :8080)  -->  Postgres (:5436)
+frontend (Next.js, :3000)  --/api-->  backend (Rust/Axum, :8080)  -->  Postgres (:5436)
+        |                                  |
+        +---- Clerk (sign-in UI) ----------+---- Clerk (JWKS, Backend API)
 ```
 
 ## Backend
 
-Package convention is domain-first, not layer-first:
-`ch.noseryoung.domain.recur.<domain>.{controller,service,repository,model,dto,enums,exceptions}`
-— one package per business domain (`user`, `auth`, `task`, `group`,
-`notification`), each with its own layer subfolders. Layers do what their
-names say — controllers accept requests and delegate, services hold
-business logic, repositories are Spring Data JPA interfaces. Cross-cutting
-code with no single domain owner lives in `shared/` instead. See
-[Domains (backend)](#domains-backend) below for what each domain owns and
-how they're allowed to depend on each other.
+`backend/` is a single Rust crate (library plus `main.rs`). The library
+builds the Axum router (`lib.rs`), so integration tests can call it without
+opening a port. Files are grouped by topic, not by layer: `tasks/` (handlers,
+models, progress calculation, SQL), `users.rs`, `notification_settings.rs`,
+`subscriptions.rs` + `push.rs` + `reminders.rs` (web push and scheduler),
+`auth.rs` + `clerk.rs` (token verification, Clerk Backend API). See
+[`backend/README.md`](../backend/README.md) for the full file table, env
+vars and endpoints, and [`rust-einstieg.md`](rust-einstieg.md) for an
+introduction to the Rust concepts used.
 
-**Auth** is hybrid, both paths sharing one `SecurityFilterChain`
-(`SecurityConfig`):
+**Auth**: the frontend sends the Clerk session token as
+`Authorization: Bearer <token>`. The `AuthUser` extractor verifies signature
+(JWKS, RS256), issuer and authorized party, then resolves the Recur user by
+`clerk_user_id`. There are no cookies and no CSRF handling. Every `task`
+query is scoped to that user — there is no cross-user query path.
 
-- Stateless JWT (`jjwt`) for normal API calls, checked by
-  `JwtAuthenticationFilter` on every request.
-- Spring Security OAuth2/OIDC for "Sign in with Google".
-
-Whichever path a request came in on, all `Task`/`Project`/`TaskGroup`
-queries are scoped to the owner resolved from `SecurityContextHolder` — there
-is no cross-user query path in the service layer.
-
-Schema is managed by Hibernate (`ddl-auto=update`); there is no
-Flyway/Liquibase migration tooling.
+**Schema** is managed by sqlx migrations (`backend/migrations/`), applied
+at startup. The baseline is idempotent, so it also runs against the database
+that Hibernate created before the Rust rewrite. SQL is checked at compile
+time (`query!`, offline cache in `.sqlx/`).
 
 ## Frontend
 
@@ -60,7 +59,7 @@ src/components/
 └── error/
 ```
 
-State is plain React Context (`AuthContext`, `TasksContext`,
+State is plain React Context (`AuthContext` on top of Clerk, `TasksContext`,
 `GroupsContext`, `AddTaskContext`) — no Redux/Zustand. Forms use Formik +
 Yup. All API calls go through the shared axios instance in
 `src/services/api.ts`; domain types (`Task`, `TaskCategory`, ...) live
@@ -90,51 +89,19 @@ called out as such rather than silently ignored.
 | `components/pages/` | The actual page implementation rendered by the matching `page.tsx`. |
 | `components/ui/` | shadcn/ui primitives — kept as generated, not hand-extended. |
 
-### Backend (`backend/.../domain/recur/`)
+### Backend (`backend/`)
 
-Domain-first, not layer-first: each business domain owns a package with its
-own layer subfolders, not the other way around.
-
-| Folder | What belongs there |
+| Path | What belongs there |
 | --- | --- |
-| `<domain>/controller/` | REST endpoints: accept and validate the request, delegate to a service — no business logic. |
-| `<domain>/service/` | Business logic and transaction boundaries. |
-| `<domain>/repository/` | Spring Data JPA interfaces, no implementation. |
-| `<domain>/model/` | JPA entities. |
-| `<domain>/enums/` | Domain enums shared across multiple models/DTOs of that domain. |
-| `<domain>/dto/` | Request/response objects that cross the API boundary — never used directly as an entity. |
-| `<domain>/exceptions/` | Custom exceptions for that domain, all extending `shared/exceptions/ApiException` (status + title), plus their matching error-response types. |
-| `<domain>/event/` | `record`s published/consumed via Spring `ApplicationEvent` for the one case a domain needs to react to another domain that isn't allowed to depend on it (see below). |
-| `auth/security/` | Auth/OAuth2/JWT infrastructure (filters, `UserDetails` implementations, OAuth2 handlers, `SecurityConfig`) — lives in `auth`, not `shared`, since it only wires `auth`'s own classes. |
+| `src/lib.rs` | Router and shared `AppState`. New routes are registered here. |
+| `src/<topic>.rs` / `src/<topic>/` | One module per topic (`users`, `tasks`, `push`, ...): handlers, types and SQL for that topic. |
+| `src/error.rs` | `AppError` and the JSON error body. Handlers return `Result<_, AppError>`. |
+| `src/extract.rs` | Extractors whose rejections are converted to `AppError`. |
+| `migrations/` | sqlx migrations, applied at startup. Never edit an applied migration, add a new one. |
+| `.sqlx/` | Offline cache for `query!`. Regenerate with `scripts/prepare-sqlx.sh` after changing queries or migrations. |
+| `tests/` | Integration tests against a real Postgres (`#[sqlx::test]`) with a mock Clerk (`common/`). |
 
-### Domains (backend)
-
-- `user` — `User`/`UserPrivacySettings`, `/api/auth/me` CRUD, HIDDEN-profile masking (`UserVisibilityService`). The one domain every other domain may depend on.
-- `auth` — login/registration/password-reset/refresh-token flows, OAuth2/JWT.
-- `task` — task CRUD, completions, reminders.
-- `group` — groups and their projects (`Project` is a group sub-concept,
-  not a standalone domain).
-- `notification` — email/push notifications, notification settings, the
-  reminder scheduler.
-- `shared` — code no single domain owns: `GlobalExceptionHandler`/`ApiException`/`ErrorResponse`, the generic `EmailService.send(to, subject, text)` (domain-specific email templates live with their callers, e.g. `AuthService`/`NotificationDispatchService`). Depends on no domain.
-- `oauth2` / `jwt` — inside `auth/security/` only, split by auth mechanism.
-
-Domains depend in one direction only: `shared` ← `user` ← `auth`/`group` ←
-`task` ← `notification` (each may also depend on everything to its left).
-`ArchitectureTest` enforces this by scanning imports — the reverse direction
-goes through a domain event instead of a direct call, and a domain never
-imports another domain's `repository` package directly (only its `service`;
-`UserRepository` is the one accepted exception).
-  instead of business domain (OAuth2/OIDC login vs. JWT issuing/refresh).
-
-A class used across domains (`SecurityConfig`, `CustomUserDetails`,
-`CustomUserDetailsService`, `EmailService`, `User`, `UserRepository`,
-`ErrorResponse`, `GlobalExceptionHandler`) or the only one of its kind in a
-package (e.g. `PrivacySettingsResponse`, `UserPrivacySettingsRepository`,
-`UserPrivacySettings`, `ProfileVisibility`, `AuthController`,
-`PrivacySettingsController`, `TaskController`, `AuthService`,
-`PrivacySettingsService`, `TaskService`) stays flat at the package root
-instead of getting a single-file subpackage.
+Every public item needs a doc comment (`#![warn(missing_docs)]`).
 
 ### Component subfolders (frontend)
 
@@ -159,33 +126,25 @@ stays flat at the folder root instead of getting a single-file subfolder.
 
 ## Auth flow
 
-1. **Password login**: client posts credentials, backend verifies and
-   returns a signed JWT. The client sends it as `Authorization: Bearer
-   <token>` on subsequent requests; `JwtAuthenticationFilter` validates it.
-2. **Google/GitHub login**: client hits `/oauth2/authorization/{google,github}`
-   (`?mode=register` from the signup page), Spring Security's OAuth2 client
-   handles the redirect dance, and `OAuth2UserAttributeResolver` only extracts
-   the provider identity (provider + stable subject ID). The success handler
-   then asks `OAuth2AccountLinkingService` which Recur account it belongs to
-   (target flow: [`AccountFlowChart.drawio`](AccountFlowChart.drawio), #236):
-   - identity already in `linked_identity` → log in (or abort with
-     `ACCOUNT_ALREADY_EXISTS` if it came from the register button);
-   - no account with that email → create a passwordless account, link it,
-     log in;
-   - an account with that email exists → **never** log in directly; set a
-     10-minute `oauth_link_pending` cookie and redirect to `/auth/link`, where
-     the user confirms (with the account's password, if it has one) or
-     declines (`LINK_DECLINED`).
-
-   Logging in issues the same kind of JWT the password flow does — from that
-   point on both paths are indistinguishable to the rest of the app.
-   Passwordless accounts get a dismissable "set a password" reminder once per
-   browser session (`SetPasswordReminderDialog`).
+1. **Sign-in**: the frontend renders Clerk's `<SignIn/>` (Google or
+   email/password). Clerk issues the session.
+2. **API calls**: `services/api.ts` asks Clerk for a fresh session token and
+   sends it as `Authorization: Bearer <token>`.
+3. **First request of a user**: the backend verifies the token, finds no row
+   with that `clerk_user_id`, and fetches the profile from the Clerk Backend
+   API. A row with the same *verified* email gets the `clerk_user_id`
+   (existing accounts are linked), otherwise a new user is created.
+4. **Account deletion**: `DELETE /api/auth/me` removes the data in one
+   database transaction, then the Clerk user. If Clerk fails the API answers
+   503 and a retry finishes the job.
 
 ## Further reading
 
 - [`backend/README.md`](../backend/README.md) — backend setup, env vars,
-  scripts.
+  endpoints, tests.
+- [`docs/rust-einstieg.md`](rust-einstieg.md) — Rust concepts used in the backend.
+- [`docs/rust-cutover-checklist.md`](rust-cutover-checklist.md) — checklist for
+  switching from the Spring backend to Rust.
 - [`frontend/README.md`](../frontend/README.md) — frontend setup, structure,
   scripts.
 - [`docs/data-requests.md`](data-requests.md) — GDPR data access/deletion

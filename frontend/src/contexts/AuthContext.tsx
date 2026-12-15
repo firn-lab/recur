@@ -6,74 +6,62 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
+import { useAuth as useClerkAuth } from "@clerk/nextjs";
 import {
   getCurrentUser,
   logout as logoutService,
 } from "../services/authService";
+import { setTokenProvider } from "../services/api";
 import type { UserResponse } from "../types/auth";
 
 type AuthContextValue = {
   user: UserResponse | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  /** Gesetzt, wenn Clerk angemeldet ist, das Backend den User aber ablehnt (z.B. nicht erreichbar, E-Mail nicht verifiziert). */
   error: string | null;
-  completeOAuthLogin: () => Promise<void>;
   logout: () => void;
   updateUser: (user: UserResponse) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+/** Die Anmeldung läuft über Clerk; das Backend kennt den User erst über `GET /auth/me` (legt ihn beim ersten Login an). */
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const [user, setUser] = useState<UserResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Muss vor dem /auth/me-Effect unten stehen: Effects laufen in
+  // Deklarationsreihenfolge, der erste Request braucht schon das Token.
   useEffect(() => {
+    setTokenProvider(() => getToken());
+    return () => setTokenProvider(null);
+  }, [getToken]);
+
+  useEffect(() => {
+    if (!isSignedIn) return;
     let cancelled = false;
-
-    // Der Access-Token liegt in einem HttpOnly-Cookie (#160) und ist per JS
-    // nicht lesbar - ob eine Session besteht, kann nur der Server sagen.
-    async function bootstrap() {
-      try {
-        const currentUser = await getCurrentUser();
-        if (!cancelled) setUser(currentUser);
-      } catch {
-        if (!cancelled) setUser(null);
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    }
-
-    bootstrap();
+    getCurrentUser()
+      .then((currentUser) => {
+        if (cancelled) return;
+        setUser(currentUser);
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setError(
+          err instanceof Error ? err.message : "Anmeldung fehlgeschlagen",
+        );
+      });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isSignedIn]);
 
-  // Access-Token wurde bereits von exchangeOAuth2Token als HttpOnly-Cookie
-  // gesetzt (#160) - hier nur noch den User nachladen.
-  const completeOAuthLogin = useCallback(async () => {
-    setError(null);
-    try {
-      const currentUser = await getCurrentUser();
-      setUser(currentUser);
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Google-Login fehlgeschlagen";
-      setError(message);
-      throw err;
-    }
-  }, []);
-
-  // Kein setUser(null) hier: logoutService() macht sofort einen harten
-  // window.location.href-Reload zu /logout, der den gesamten React-Baum
-  // (inkl. dieses States) ohnehin neu aufbaut. Ein lokales setUser(null)
-  // würde stattdessen nur einen Render auf der AKTUELLEN Seite auslösen,
-  // bevor die Navigation greift - isAuthenticated kippt kurz auf false,
-  // ProtectedRoute zeigt dadurch kurz seinen eigenen Spinner, bevor /logout
-  // überhaupt geladen ist: sichtbar als zwei verschiedene Spinner
-  // hintereinander statt nur dem von /logout.
+  // Kein setUser(null) beim Abmelden: logoutService() lädt /logout hart neu und
+  // baut den ganzen React-Baum (inkl. dieses States) ohnehin neu auf; ein
+  // lokales Zurücksetzen würde nur kurz einen zweiten Spinner zeigen.
   const logout = useCallback(() => {
     logoutService();
   }, []);
@@ -82,12 +70,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(updated);
   }, []);
 
+  const signedInUser = isSignedIn ? user : null;
   const value: AuthContextValue = {
-    user,
-    isAuthenticated: !!user,
-    isLoading,
-    error,
-    completeOAuthLogin,
+    user: signedInUser,
+    isAuthenticated: !!signedInUser,
+    isLoading: !isLoaded || (!!isSignedIn && !signedInUser && !error),
+    error: isSignedIn ? error : null,
     logout,
     updateUser,
   };
