@@ -65,17 +65,6 @@ function DatenschutzPage() {
           </li>
           <li>
             <span className="font-medium text-foreground">
-              Nutzungsanalyse (optional, aktuell nicht aktiv):
-            </span>{" "}
-            In deinen Privatsphäre-Einstellungen kannst du "Nutzungsdaten
-            teilen" aktivieren oder deaktivieren. Aktuell erfassen wir keine
-            Analyse- oder Trackingdaten; die Einstellung reserviert deine
-            Präferenz für den Fall, dass wir eine solche Funktion künftig
-            einführen. Wird diese Funktion eingeführt, aktualisieren wir diese
-            Datenschutzerklärung entsprechend.
-          </li>
-          <li>
-            <span className="font-medium text-foreground">
               Benachrichtigungseinstellungen:
             </span>{" "}
             In deinen Benachrichtigungseinstellungen kannst du E-Mail- und
@@ -136,11 +125,7 @@ function DatenschutzPage() {
         <p>
           Wenn du Aufgaben über die Gruppen-Funktion mit anderen teilst, sind
           dein Vor- und Nachname sowie dein Profilbild für die anderen
-          Mitglieder dieser Gruppe sichtbar. Schaltest du "Für Gruppenmitglieder
-          sichtbar" in den Privatsphäre-Einstellungen aus, sehen andere
-          Mitglieder stattdessen nur deine Initialen ohne Profilbild - in der
-          Mitgliederliste, bei der Aufgaben-Zuweisung und überall sonst, wo
-          deine Gruppenmitgliedschaft angezeigt wird.
+          Mitglieder dieser Gruppe sichtbar.
         </p>
         <p>
           Für einen geteilten Gruppen-Task speichern wir ausserdem, wer ihn
