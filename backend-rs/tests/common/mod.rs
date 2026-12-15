@@ -16,15 +16,21 @@ use axum::{
     http::{HeaderMap, Request, StatusCode},
     routing::get,
 };
+use base64ct::{Base64UrlUnpadded, Encoding};
 use http_body_util::BodyExt;
 use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
 use recur_backend::{
     AppState,
     auth::{AuthConfig, Authenticator},
+    push::{EndpointPolicy, PushService, VapidConfig},
 };
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
+use web_push_native::{
+    jwt_simple::algorithms::{ECDSAP256PublicKeyLike, ES256KeyPair},
+    p256::{SecretKey, elliptic_curve::sec1::ToSec1Point},
+};
 
 /// Frontend-Origin, die der Test-Authenticator erlaubt.
 pub const ORIGIN: &str = "http://localhost:3000";
@@ -120,6 +126,15 @@ impl MockClerk {
                 secret_key: SECRET_KEY.to_string(),
                 api_url: self.url.clone(),
             })),
+            push: None,
+        }
+    }
+
+    /// Wie [`MockClerk::app_state`], aber mit Push-Versand.
+    pub fn app_state_with_push(&self, pool: PgPool, push: Arc<PushService>) -> AppState {
+        AppState {
+            push: Some(push),
+            ..self.app_state(pool)
         }
     }
 
@@ -245,4 +260,118 @@ async fn delete_user(
     }
     state.deleted.lock().unwrap().push(id);
     StatusCode::OK
+}
+
+/// Push-Service mit frisch erzeugten VAPID-Keys.
+pub fn push_service(policy: EndpointPolicy) -> Arc<PushService> {
+    let pair = ES256KeyPair::generate();
+    let config = VapidConfig {
+        public_key: Base64UrlUnpadded::encode_string(
+            &pair.public_key().public_key().to_bytes_uncompressed(),
+        ),
+        private_key: Base64UrlUnpadded::encode_string(&pair.to_bytes()),
+        subject: "mailto:test@example.com".into(),
+    };
+    Arc::new(PushService::new(&config, policy).unwrap())
+}
+
+/// Ein Browser-Gerät: Schlüsselpaar und Auth-Geheimnis, wie sie `pushManager.subscribe` liefert.
+pub struct Device {
+    /// Privater Schlüssel (zum Entschlüsseln der empfangenen Nachricht).
+    pub secret: SecretKey,
+    /// Auth-Geheimnis.
+    pub auth: [u8; 16],
+}
+
+impl Device {
+    /// Ein Gerät mit festen Testschlüsseln; `seed` unterscheidet mehrere Geräte.
+    pub fn new(seed: u8) -> Self {
+        Self {
+            secret: SecretKey::from_slice(&[seed; 32]).unwrap(),
+            auth: [seed.wrapping_add(1); 16],
+        }
+    }
+
+    /// `keys.p256dh` der Subscription (base64url, 65 Byte).
+    pub fn p256dh(&self) -> String {
+        let point = self.secret.public_key().as_affine().to_sec1_point(false);
+        Base64UrlUnpadded::encode_string(point.as_bytes())
+    }
+
+    /// `keys.auth` der Subscription (base64url, 16 Byte).
+    pub fn auth_b64(&self) -> String {
+        Base64UrlUnpadded::encode_string(&self.auth)
+    }
+
+    /// Body für `POST /api/push/subscriptions`.
+    pub fn subscription(&self, endpoint: &str) -> Value {
+        json!({ "endpoint": endpoint, "keys": { "p256dh": self.p256dh(), "auth": self.auth_b64() } })
+    }
+}
+
+/// Eine Anfrage, die der Mock-Push-Dienst erhalten hat.
+#[derive(Clone, Debug)]
+pub struct Received {
+    pub path: String,
+    pub authorization: String,
+    pub content_encoding: String,
+    pub ttl: String,
+    pub body: Vec<u8>,
+}
+
+/// Lokaler Push-Dienst: Pfad `…/gone` antwortet 410, `…/fail` 500, sonst 201.
+pub struct MockPush {
+    /// `http://127.0.0.1:<port>`.
+    pub url: String,
+    received: Arc<Mutex<Vec<Received>>>,
+}
+
+impl MockPush {
+    pub async fn start() -> Self {
+        let received = Arc::new(Mutex::new(Vec::new()));
+        let app = Router::new()
+            .route("/push/{id}", axum::routing::post(receive))
+            .with_state(received.clone());
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        Self { url, received }
+    }
+
+    /// Endpoint-URL für ein Gerät (`name` steuert die Antwort, siehe Typ-Doku).
+    pub fn endpoint(&self, name: &str) -> String {
+        format!("{}/push/{name}", self.url)
+    }
+
+    /// Alle bisher erhaltenen Anfragen.
+    pub fn received(&self) -> Vec<Received> {
+        self.received.lock().unwrap().clone()
+    }
+}
+
+async fn receive(
+    State(received): State<Arc<Mutex<Vec<Received>>>>,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    body: axum::body::Bytes,
+) -> StatusCode {
+    let header = |name: &str| {
+        headers
+            .get(name)
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or_default()
+            .to_string()
+    };
+    received.lock().unwrap().push(Received {
+        path: id.clone(),
+        authorization: header("authorization"),
+        content_encoding: header("content-encoding"),
+        ttl: header("ttl"),
+        body: body.to_vec(),
+    });
+    match id.as_str() {
+        "gone" => StatusCode::GONE,
+        "fail" => StatusCode::INTERNAL_SERVER_ERROR,
+        _ => StatusCode::CREATED,
+    }
 }

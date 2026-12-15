@@ -2,12 +2,14 @@
 
 use std::env;
 
-use crate::auth::AuthConfig;
+use crate::{auth::AuthConfig, push::VapidConfig};
 
 /// Port, falls `PORT` nicht gesetzt ist (wie beim Spring-Backend).
 const DEFAULT_PORT: u16 = 8080;
 /// Basis-URL der Clerk Backend API.
 const CLERK_API_URL: &str = "https://api.clerk.com";
+/// Kontakt, den der Push-Dienst bei Problemen nutzen darf (wie in Spring).
+const DEFAULT_VAPID_SUBJECT: &str = "mailto:noreply@recur.app";
 
 /// Alle Einstellungen des Backends.
 #[derive(Debug)]
@@ -18,6 +20,8 @@ pub struct Config {
     pub database_url: String,
     /// Einstellungen der Token-Prüfung (`CLERK_*`).
     pub auth: AuthConfig,
+    /// VAPID-Keys für Web-Push. `None`: Push und Erinnerungen sind aus.
+    pub vapid: Option<VapidConfig>,
 }
 
 impl Config {
@@ -57,8 +61,30 @@ impl Config {
             return Err("CLERK_AUTHORIZED_PARTIES enthält keinen Eintrag".into());
         }
 
+        // Beide Keys setzen oder keinen: Ein einzelner Key ist ein Konfigurationsfehler.
+        let optional = |name: &str| {
+            lookup(name)
+                .map(|value| value.trim().to_string())
+                .filter(|value| !value.is_empty())
+        };
+        let vapid = match (optional("VAPID_PUBLIC_KEY"), optional("VAPID_PRIVATE_KEY")) {
+            (Some(public_key), Some(private_key)) => Some(VapidConfig {
+                public_key,
+                private_key,
+                subject: optional("VAPID_SUBJECT")
+                    .unwrap_or_else(|| DEFAULT_VAPID_SUBJECT.to_string()),
+            }),
+            (None, None) => None,
+            _ => {
+                return Err(
+                    "VAPID_PUBLIC_KEY und VAPID_PRIVATE_KEY müssen beide gesetzt sein".into(),
+                );
+            }
+        };
+
         Ok(Self {
             port,
+            vapid,
             database_url: required("DATABASE_URL")?,
             auth: AuthConfig {
                 issuer: required("CLERK_ISSUER")?.trim_end_matches('/').to_string(),
@@ -102,6 +128,31 @@ mod tests {
     fn missing_required_variable_is_an_error() {
         let error = Config::from_lookup(|name| lookup(name).filter(|_| name != "CLERK_ISSUER"));
         assert_eq!(error.unwrap_err(), "CLERK_ISSUER ist nicht gesetzt");
+    }
+
+    #[test]
+    fn vapid_is_optional_but_all_or_nothing() {
+        assert!(Config::from_lookup(lookup).unwrap().vapid.is_none());
+
+        let with = |names: &'static [&'static str]| {
+            Config::from_lookup(move |name| {
+                if names.contains(&name) {
+                    Some("abc".into())
+                } else {
+                    lookup(name)
+                }
+            })
+        };
+        let both = with(&["VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY"])
+            .unwrap()
+            .vapid
+            .unwrap();
+        assert_eq!(both.subject, "mailto:noreply@recur.app");
+        assert_eq!(
+            with(&["VAPID_PUBLIC_KEY"]).unwrap_err(),
+            "VAPID_PUBLIC_KEY und VAPID_PRIVATE_KEY müssen beide gesetzt sein"
+        );
+        assert!(with(&["VAPID_PRIVATE_KEY", "VAPID_SUBJECT"]).is_err());
     }
 
     #[test]

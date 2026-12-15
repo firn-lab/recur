@@ -2,7 +2,12 @@
 
 use std::sync::Arc;
 
-use recur_backend::{AppState, auth::Authenticator, config::Config};
+use recur_backend::{
+    AppState,
+    auth::Authenticator,
+    config::Config,
+    push::{EndpointPolicy, PushService},
+};
 use tokio::{net::TcpListener, signal};
 use tracing_subscriber::EnvFilter;
 
@@ -24,10 +29,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let config = Config::from_env()?;
     let pool = recur_backend::db::connect(&config.database_url).await?;
     recur_backend::db::migrate(&pool).await?;
+    // Ungültige oder nicht zusammenpassende VAPID-Keys sind ein Startfehler.
+    let push = config
+        .vapid
+        .as_ref()
+        .map(|vapid| PushService::new(vapid, EndpointPolicy::KnownServices))
+        .transpose()?
+        .map(Arc::new);
     let state = AppState {
         pool,
         auth: Arc::new(Authenticator::new(config.auth)),
+        push,
     };
+    recur_backend::reminders::spawn(state.clone());
 
     let listener = TcpListener::bind(("0.0.0.0", config.port)).await?;
     tracing::info!("Server läuft auf Port {}", config.port);

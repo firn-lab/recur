@@ -82,3 +82,14 @@ Im Code: `src/tasks/`, `src/extract.rs`, `tests/tasks.rs`.
 
 Im Code: `src/users.rs`, `src/notification_settings.rs`, `migrations/0004_user_delete_cascade.sql`, `tests/account.rs`.
 
+## Hintergrund-Tasks, Locks und Traits importieren (Etappe 6)
+
+- **`tokio::spawn`** startet einen Task, der parallel zum Server läuft (Spring: `@Scheduled`). `tokio::time::interval_at` tickt in festem Abstand; `MissedTickBehavior::Skip` lässt verpasste Läufe ausfallen, statt sie nachzuholen. Der Task läuft in einer Endlosschleife und bricht nie mit einem Fehler ab, er loggt ihn nur.
+- **Advisory-Lock** (`pg_try_advisory_lock`) ist eine von Postgres verwaltete Sperre mit frei wählbarer Nummer, gebunden an die Verbindung. Wer sie nicht bekommt, überspringt den Lauf. So arbeitet bei mehreren Instanzen nur eine. Der Lock muss auf **derselben** Verbindung wieder freigegeben werden, deshalb hält `run_once` eine Verbindung (`pool.acquire()`) für die ganze Dauer.
+- **Uhr als Parameter:** `run_once(state, now)` bekommt die Zeit übergeben, statt `Utc::now()` selbst zu rufen. Dadurch lassen sich die Tests über Tage hinweg «vorspulen», ohne zu warten.
+- **Trait muss im Scope sein:** `key_pair.public_key()` kompiliert erst mit `use ...::ECDSAP256PublicKeyLike`. Methoden aus einem Trait sind nur sichtbar, wenn man das Trait importiert hat. Fehlt der Import, meldet der Compiler «method not found» (und nennt das Trait meistens).
+- **Fehler als `Option`/`Result` statt Exceptions für Konfiguration:** `PushService::new` gibt `Result<Self, String>` zurück. `main` bricht mit `?` ab, wenn die Schlüssel nicht passen. So scheitert ein falsch konfiguriertes Deployment sofort und laut.
+- **Mock-Server im Test:** `MockPush` ist ein kleiner Axum-Server auf einem freien Port, der Anfragen aufzeichnet. Der Test entschlüsselt die empfangene Nachricht mit dem privaten Schlüssel des «Geräts» und prüft den Inhalt, also den ganzen Weg bis zum Browser.
+
+Im Code: `src/push.rs`, `src/reminders.rs`, `src/subscriptions.rs`, `tests/push.rs`.
+
