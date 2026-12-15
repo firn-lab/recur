@@ -51,4 +51,4 @@ jobs:
       - run: cargo test --locked
       - run: cargo build --release --locked
       - name: Docker image builds
-        run: docker build -t recur-backend backend
+        run: docker build -t recur-backend .
