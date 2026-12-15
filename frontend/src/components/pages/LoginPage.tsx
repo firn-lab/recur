@@ -1,21 +1,11 @@
 import { SignIn } from "@clerk/nextjs";
 import LegalFooterLinks from "@/components/molecules/LegalFooterLinks";
 
-/** Anmeldung (nur Google) über Clerks vorgefertigte Komponente, im Theme der App gestaltet. */
+/** Anmeldung über Clerks vorgefertigte Komponente. Das Theme (`shadcn`) kommt aus dem ClerkProvider und folgt dem Hell/Dunkel-Modus der App. */
 function LoginPage() {
   return (
     <div className="flex min-h-svh flex-col items-center justify-center w-full h-full px-4 py-8">
-      <SignIn
-        routing="hash"
-        appearance={{
-          variables: {
-            colorPrimary: "var(--primary)",
-            colorBackground: "var(--card)",
-            colorForeground: "var(--card-foreground)",
-            borderRadius: "var(--radius)",
-          },
-        }}
-      />
+      <SignIn routing="hash" />
       <LegalFooterLinks />
     </div>
   );

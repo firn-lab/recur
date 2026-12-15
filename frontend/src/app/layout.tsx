@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Geist } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { deDE } from "@clerk/localizations";
+import { shadcn } from "@clerk/ui/themes";
 import "@/globals.css";
 import DesktopTitleBar from "@/components/molecules/DesktopTitleBar";
 import Providers from "./providers";
@@ -58,6 +59,7 @@ function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <ClerkProvider
           localization={deDE}
+          appearance={{ theme: shadcn }}
           signInUrl="/login"
           signInFallbackRedirectUrl="/"
           afterSignOutUrl="/login"
