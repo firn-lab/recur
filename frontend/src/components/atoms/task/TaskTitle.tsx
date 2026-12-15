@@ -4,7 +4,7 @@ type TaskTitleProps = {
 
 function TaskTitle({ title }: TaskTitleProps) {
   return (
-    <h4 className="mb-2 text-xl font-bold leading-tight tracking-tight">
+    <h4 className="text-lg font-semibold leading-tight tracking-tight">
       {title}
     </h4>
   );

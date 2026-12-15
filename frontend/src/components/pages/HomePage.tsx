@@ -6,6 +6,9 @@ import Empty from "@/components/molecules/Empty";
 import { type SortOptions, sortTasks } from "@/utils/sortTasks";
 import TaskCardGrid from "@/components/molecules/task/TaskCardGrid";
 import Sorter from "@/components/atoms/Sorter";
+import FrequencyFilter, {
+  type FrequencyFilterValue,
+} from "@/components/molecules/FrequencyFilter/FrequencyFilter";
 import { useAddTask } from "@/contexts/AddTaskContext";
 import { useTasksContext } from "@/contexts/TasksContext";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
@@ -195,9 +198,14 @@ function HomePage() {
   const { openAddTaskForm } = useAddTask();
 
   const now = useNow();
+  const [frequencyFilter, setFrequencyFilter] =
+    useState<FrequencyFilterValue>("ALL");
   const sortedTasks = useMemo(
-    () => sortTasks(tasks, sortBy, now),
-    [tasks, sortBy, now],
+    () =>
+      sortTasks(tasks, sortBy, now).filter(
+        (t) => frequencyFilter === "ALL" || t.frequency === frequencyFilter,
+      ),
+    [tasks, sortBy, now, frequencyFilter],
   );
 
   if (loading) {
@@ -240,7 +248,11 @@ function HomePage() {
 
   return (
     <div>
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between gap-4">
+        <FrequencyFilter
+          value={frequencyFilter}
+          onChange={setFrequencyFilter}
+        />
         <Sorter sortBy={sortBy} setSortBy={setSortBy} />
       </div>
 
