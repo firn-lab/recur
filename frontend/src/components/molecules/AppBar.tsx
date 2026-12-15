@@ -47,7 +47,7 @@ function AppBar({
 
   if (isMobile) {
     return (
-      <header className="sticky top-0 z-20 grid h-16 shrink-0 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b bg-background px-4">
+      <header className="sticky top-0 z-20 grid h-16 shrink-0 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b bg-background/60 px-4 backdrop-blur-xl">
         {isPrimaryRoute && user ? (
           <button
             type="button"
@@ -87,7 +87,7 @@ function AppBar({
   }
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 border-b bg-background px-4">
+    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 border-b bg-background/60 px-4 backdrop-blur-xl">
       <SidebarTrigger className="-ml-1" />
       <Separator orientation="vertical" className="mr-2 h-4 self-center!" />
       <h1 className="text-xl font-semibold text-foreground">{title}</h1>
