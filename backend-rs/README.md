@@ -2,7 +2,7 @@
 
 Rust-Neuschreibung des Recur-Backends mit [Axum](https://docs.rs/axum) (Issue #296). Das Spring-Backend in `backend/` bleibt bis zum Cutover (Etappe 8) bestehen.
 
-Stand: **Etappe 3 (Auth)**. Endpunkte: `GET /api/health` (prüft auch die DB) und `GET /api/auth/me` (geschützt, Clerk-Token).
+Stand: **Etappe 4 (Tasks)**. Endpunkte: `GET /api/health`, `GET /api/auth/me` und `/api/task` (siehe unten). Alles ausser `health` braucht ein Clerk-Token.
 
 ## Aufbau
 
@@ -16,6 +16,8 @@ Stand: **Etappe 3 (Auth)**. Endpunkte: `GET /api/health` (prüft auch die DB) un
 | `src/clerk.rs` | Clerk Backend API (User-Daten beim ersten Login) |
 | `src/users.rs` | `app_user`: suchen, per E-Mail verknüpfen, anlegen; `GET /api/auth/me` |
 | `src/error.rs` | `AppError` → einheitliche JSON-Fehlerantwort |
+| `src/extract.rs` | `AppJson`/`AppPath`/`AppQuery`: Axum-Extractors, deren Fehler als `AppError` kommen |
+| `src/tasks/` | Task-Endpunkte: `mod.rs` (Handler), `model.rs` (Typen, Validierung), `progress.rs` (Fortschritt, reine Funktionen), `queries.rs` (SQL) |
 | `migrations/` | SQL-Migrationen (sqlx), laufen beim Start |
 | `.sqlx/` | Cache für die `query!`-Makros, einchecken |
 | `tests/` | Integrationstests (brauchen Postgres). `common/` = Mock-Clerk, `fixtures/` = Legacy-Schema und Test-Schlüssel (nur für Tests) |
@@ -74,6 +76,23 @@ docker run --rm -p 8080:8080 recur-backend-rs
 | `CLERK_SECRET_KEY` | – (Pflicht) | Secret-Key für die Clerk Backend API (nie committen) |
 | `PORT` | `8080` | Port des Servers |
 | `RUST_LOG` | `info` | Log-Level, z. B. `debug` oder `recur_backend=debug,tower_http=debug` |
+
+## Tasks (`/api/task`)
+
+Nur eigene, persönliche Tasks. Gruppen/Projekte (Phase 2) gibt es nicht, die Gruppenfelder der Antwort (`project`, `completedBy`, `assignedMembers`, `archivedBy`) sind immer `null` bzw. `[]`.
+
+| Methode und Pfad | Zweck |
+| --- | --- |
+| `GET /api/task` | Alle eigenen Tasks, neueste zuerst. `?archived=true` nur archivierte (hat Vorrang), `?favorite=true` nur Favoriten |
+| `GET /api/task/{id}` | Ein Task |
+| `POST /api/task` | Anlegen (strikt validiert), Antwort 201 |
+| `PATCH /api/task/{id}` | Partielles Update (`null` = nicht ändern). Query: `favorite`, `archived`, `resetProgress=true` (alle Haken löschen) |
+| `DELETE /api/task/{id}` | Nur archivierte Tasks (sonst 403) |
+| `DELETE /api/task` | Alle eigenen Tasks |
+| `PUT` / `DELETE /api/task/{id}/completions/{YYYY-MM-DD}` | Tag abhaken / Haken entfernen |
+| `PUT /api/task/{id}/reminder-lead-time` | Erinnerungs-Vorlauf für diesen Task (`null` = Kontoeinstellung) |
+
+**Fortschritt** wird nie gespeichert, sondern bei jeder Antwort aus `task_completion` berechnet (`amountDid`, `progress`, `daysInSpan`, `lastAmountDidAt`). `progress = amountDid / (daysInSpan / Intervall) × 100` mit Intervallen 1/7/30/365 Tage, `ONCE` ist 0 oder 100, nicht auf 100 begrenzt. Regeln beim Abhaken: nicht in der Zukunft (UTC), nicht vor der Erstellung, höchstens ein Haken pro Intervall (bei `ONCE` insgesamt einer), archivierte Tasks sind schreibgeschützt.
 
 ## Auth (Clerk)
 

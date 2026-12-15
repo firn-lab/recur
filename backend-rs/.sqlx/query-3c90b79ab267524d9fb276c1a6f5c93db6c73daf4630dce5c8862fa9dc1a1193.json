@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO task_reminder_override (id, task_id, user_id, reminder_lead_time)\n                 VALUES ($1, $2, $3, $4)\n                 ON CONFLICT (task_id, user_id)\n                 DO UPDATE SET reminder_lead_time = EXCLUDED.reminder_lead_time",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3c90b79ab267524d9fb276c1a6f5c93db6c73daf4630dce5c8862fa9dc1a1193"
+}

@@ -56,3 +56,96 @@ async fn baseline_keeps_legacy_schema_and_data(test_pool: PgPool) {
     assert_eq!(task.get::<String, _>("name"), "Legacy-Task");
     assert_eq!(table_count(&pool).await, MVP_TABLES.len() as i64);
 }
+
+/// `0003` wandelt den alten Zähler `amount_did` in Completions um (dieselbe Regel
+/// wie Spring) und lässt alles andere in Ruhe. Die Migration läuft schon beim
+/// Aufbau der Test-DB, deshalb wird ihr SQL hier erneut ausgeführt: Sie ist
+/// idempotent.
+#[sqlx::test(migrations = false)]
+async fn backfill_converts_legacy_counters_once(test_pool: PgPool) {
+    let pool = app_pool(&test_pool).await;
+    recur_backend::db::migrate(&pool).await.unwrap();
+    sqlx::query("INSERT INTO app_user (id, email, first_name) VALUES ('11111111-1111-1111-1111-111111111111', 'a@example.com', 'A')")
+        .execute(&pool)
+        .await
+        .unwrap();
+    // (id-Endung, Frequenz, amount_did, last_amount_did_at, date_created, user)
+    let tasks = [
+        (
+            "01",
+            "DAILY",
+            3,
+            Some("2026-01-10 15:00:00+00"),
+            "2026-01-01 08:00:00",
+            true,
+        ),
+        ("02", "WEEKLY", 2, None, "2026-02-01 08:00:00", true),
+        (
+            "03",
+            "ONCE",
+            1,
+            Some("2026-03-05 23:30:00+00"),
+            "2026-03-01 08:00:00",
+            true,
+        ),
+        ("04", "DAILY", 5, None, "2026-04-01 08:00:00", false), // ohne Besitzer: nicht anfassen
+        ("05", "DAILY", 0, None, "2026-04-01 08:00:00", true),  // Zähler 0: nichts zu tun
+    ];
+    for (n, frequency, amount, last, created, owned) in tasks {
+        sqlx::query(
+            "INSERT INTO task (id, name, category, frequency, amount_did, last_amount_did_at, date_created, user_id)
+             VALUES ($1::uuid, 'T', 'OTHER', $2, $3, $4::timestamptz, $5::timestamp,
+                     CASE WHEN $6 THEN '11111111-1111-1111-1111-111111111111'::uuid END)",
+        )
+        .bind(format!("00000000-0000-0000-0000-0000000000{n}"))
+        .bind(frequency)
+        .bind(amount)
+        .bind(last)
+        .bind(created)
+        .bind(owned)
+        .execute(&pool)
+        .await
+        .unwrap();
+    }
+    // Task 05 hat schon einen echten Haken, Task 01 bekommt synthetische.
+    sqlx::query(
+        "INSERT INTO task_completion VALUES ('00000000-0000-0000-0000-000000000005', '2026-04-02')",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    for _ in 0..2 {
+        raw_sql(include_str!(
+            "../migrations/0003_backfill_legacy_completions.sql"
+        ))
+        .execute(&pool)
+        .await
+        .unwrap();
+    }
+
+    let dates = |n: &'static str| {
+        let pool = pool.clone();
+        async move {
+            sqlx::query_scalar::<_, String>(
+                "SELECT completion_date::text FROM task_completion WHERE task_id = $1::uuid ORDER BY 1",
+            )
+            .bind(format!("00000000-0000-0000-0000-0000000000{n}"))
+            .fetch_all(&pool)
+            .await
+            .unwrap()
+        }
+    };
+    assert_eq!(
+        dates("01").await,
+        ["2026-01-08", "2026-01-09", "2026-01-10"]
+    );
+    assert_eq!(
+        dates("02").await,
+        ["2026-01-25", "2026-02-01"],
+        "ohne last_amount_did_at: date_created als Anker"
+    );
+    assert_eq!(dates("03").await, ["2026-03-05"]);
+    assert!(dates("04").await.is_empty());
+    assert_eq!(dates("05").await, ["2026-04-02"]);
+}
