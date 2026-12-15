@@ -29,10 +29,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Err(_) => DEFAULT_PORT,
     };
 
+    // Ohne `DATABASE_URL` gibt es nichts zu tun: sofort mit klarer Meldung abbrechen.
+    let database_url = env::var("DATABASE_URL").map_err(|_| "DATABASE_URL ist nicht gesetzt")?;
+    let pool = recur_backend::db::connect(&database_url).await?;
+    recur_backend::db::migrate(&pool).await?;
+
     let listener = TcpListener::bind(("0.0.0.0", port)).await?;
     tracing::info!("Server läuft auf Port {port}");
 
-    axum::serve(listener, recur_backend::app())
+    axum::serve(listener, recur_backend::app(pool))
         .with_graceful_shutdown(shutdown_signal())
         .await?;
     Ok(())
