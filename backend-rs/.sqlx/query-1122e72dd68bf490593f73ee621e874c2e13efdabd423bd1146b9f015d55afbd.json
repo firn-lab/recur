@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO task (id, name, category, frequency, description, date_until, date_created,\n                           start_time, duration_minutes, is_favorite, is_archived, user_id, updated_at)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, false, false, $10, $11)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Timestamp",
+        "Timestamp",
+        "Timestamp",
+        "Int4",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1122e72dd68bf490593f73ee621e874c2e13efdabd423bd1146b9f015d55afbd"
+}

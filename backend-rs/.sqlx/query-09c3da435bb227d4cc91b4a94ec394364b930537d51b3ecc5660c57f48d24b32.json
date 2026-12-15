@@ -1,0 +1,182 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.id, t.name, t.category, t.frequency, t.description, t.date_until,\n                  t.date_created, t.updated_at, t.is_favorite, t.is_archived,\n                  t.duration_minutes, t.start_time,\n                  ARRAY(SELECT c.completion_date FROM task_completion c\n                        WHERE c.task_id = t.id AND c.completion_date IS NOT NULL\n                        ORDER BY c.completion_date) AS \"completions!: Vec<NaiveDate>\",\n                  o.reminder_lead_time AS \"reminder_lead_time?\"\n           FROM task t\n           LEFT JOIN task_reminder_override o ON o.task_id = t.id AND o.user_id = t.user_id\n           WHERE t.user_id = $1\n             AND ($2::uuid IS NULL OR t.id = $2)\n             AND (NOT $3 OR t.is_archived IS TRUE)\n             AND (NOT $4 OR t.is_favorite IS TRUE)\n           ORDER BY t.date_created DESC, t.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "category",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "frequency",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "frequency"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "description",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "date_until",
+        "type_info": "Timestamp",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "date_until"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "date_created",
+        "type_info": "Timestamp",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "date_created"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "is_favorite",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "is_favorite"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "is_archived",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "is_archived"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "duration_minutes",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "duration_minutes"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "start_time",
+        "type_info": "Timestamp",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "start_time"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "completions!: Vec<NaiveDate>",
+        "type_info": "DateArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "reminder_lead_time?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "task_reminder_override",
+            "name": "reminder_lead_time"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      false
+    ]
+  },
+  "hash": "09c3da435bb227d4cc91b4a94ec394364b930537d51b3ecc5660c57f48d24b32"
+}

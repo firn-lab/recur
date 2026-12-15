@@ -60,3 +60,15 @@ Im Code: `src/db.rs`, `health()` in `src/lib.rs`, `tests/migrations.rs`.
 
 Im Code: `src/auth.rs`, `src/config.rs`, `tests/common/mod.rs` (Mock-Server mit demselben Axum).
 
+## Enums, serde, Transaktionen und Tests mit Daten (Etappe 4)
+
+- **`enum` mit Daten- und Text-Abbildung:** `Frequency`, `Category` und `ReminderLeadTime` sind Enums. `#[derive(Serialize, Deserialize)]` mit `#[serde(rename_all = "SCREAMING_SNAKE_CASE")]` macht aus `Frequency::Weekly` den Text `"WEEKLY"` und umgekehrt (Spring: `@Enumerated(STRING)`). Ein unbekannter Wert ergibt beim Einlesen einen Fehler, den `AppJson` als 400 beantwortet.
+- **`Option<T>` statt `null`:** Ein Feld, das fehlen darf, ist `Option<T>`. Der Compiler zwingt dich, `None` zu behandeln (`match`, `if let`, `?`, `unwrap_or`). So gibt es keine `NullPointerException`. In `PatchTask` bedeutet `None` «nicht ändern».
+- **Trait `From`:** `impl From<TaskRow> for TaskResponse` erlaubt `row.into()`. Die Umwandlung von der DB-Zeile in die Antwort (inkl. Fortschrittsberechnung) liegt so an einer Stelle.
+- **Reine Funktionen testen:** `progress.rs` hat keine DB und kein `async`, nur Eingaben und Rückgabewerte. Darum sind die Tests (`#[cfg(test)] mod tests`) direkt in derselben Datei und laufen in Millisekunden.
+- **Transaktionen:** `let mut tx = pool.begin().await?;` startet eine, `tx.commit().await?` schliesst sie ab. Wird `tx` vorher verworfen (etwa durch ein `?` bei einem Fehler), macht sqlx automatisch ein Rollback. `SELECT ... FOR UPDATE` sperrt die Task-Zeile, damit zwei gleichzeitige Haken die Intervall-Regel nicht umgehen.
+- **`query_as!` mit Overrides:** Ein `"name!: Typ"` im SQL sagt dem Makro, dass die Spalte nie `NULL` ist und welcher Rust-Typ passt. `"name?"` erzwingt `Option`.
+- **Integrationstest mit echten Requests:** `tests/tasks.rs` ruft den Router per `oneshot` auf, mit Token aus dem Mock-Clerk und einer frischen DB pro Test (`#[sqlx::test]`). Es läuft also der ganze Weg Extractor → Handler → SQL → JSON.
+
+Im Code: `src/tasks/`, `src/extract.rs`, `tests/tasks.rs`.
+

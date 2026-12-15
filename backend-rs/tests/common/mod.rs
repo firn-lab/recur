@@ -178,17 +178,39 @@ async fn user(
         .ok_or(StatusCode::NOT_FOUND)
 }
 
-/// Ruft `GET <path>` direkt am Router auf und gibt Status und JSON-Body zurück.
-pub async fn get_json(state: &AppState, path: &str, token: Option<&str>) -> (StatusCode, Value) {
-    let mut request = Request::get(path);
+/// Ruft eine Route direkt am Router auf und gibt Status und JSON-Body zurück
+/// (`Value::Null`, wenn die Antwort leer ist).
+pub async fn send(
+    state: &AppState,
+    method: &str,
+    path: &str,
+    token: Option<&str>,
+    body: Option<Value>,
+) -> (StatusCode, Value) {
+    let mut request = Request::builder().method(method).uri(path);
     if let Some(token) = token {
         request = request.header("authorization", format!("Bearer {token}"));
     }
+    let body = match body {
+        Some(value) => {
+            request = request.header("content-type", "application/json");
+            Body::from(value.to_string())
+        }
+        None => Body::empty(),
+    };
     let response = recur_backend::app(state.clone())
-        .oneshot(request.body(Body::empty()).unwrap())
+        .oneshot(request.body(body).unwrap())
         .await
         .unwrap();
     let status = response.status();
-    let body = response.into_body().collect().await.unwrap().to_bytes();
-    (status, serde_json::from_slice(&body).unwrap_or(Value::Null))
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
+    (
+        status,
+        serde_json::from_slice(&bytes).unwrap_or(Value::Null),
+    )
+}
+
+/// Ruft `GET <path>` auf (siehe [`send`]).
+pub async fn get_json(state: &AppState, path: &str, token: Option<&str>) -> (StatusCode, Value) {
+    send(state, "GET", path, token, None).await
 }
