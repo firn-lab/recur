@@ -1,14 +1,12 @@
 //! Typen der Task-Endpunkte: Enums, Requests (samt Validierung) und die Antwort.
 
-use std::collections::BTreeMap;
-
 use chrono::{DateTime, NaiveDate, NaiveDateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use uuid::Uuid;
 
 use super::progress;
-use crate::error::AppError;
+use crate::error::{AppError, FieldErrors as Errors};
 
 /// Wie oft ein Task wiederholt wird.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -343,25 +341,6 @@ pub struct PatchParams {
 pub struct ReminderLeadTimeBody {
     /// Erinnerungs-Vorlauf des Users für diesen Task.
     pub reminder_lead_time: Option<ReminderLeadTime>,
-}
-
-/// Sammelt Validierungsfehler pro Feld und formatiert sie wie Spring
-/// (`{feld=Meldung, ...}`).
-#[derive(Default)]
-struct Errors(BTreeMap<&'static str, &'static str>);
-
-impl Errors {
-    fn add(&mut self, field: &'static str, message: &'static str) {
-        self.0.insert(field, message);
-    }
-
-    fn finish(self) -> Result<(), AppError> {
-        if self.0.is_empty() {
-            return Ok(());
-        }
-        let parts: Vec<String> = self.0.iter().map(|(f, m)| format!("{f}={m}")).collect();
-        Err(AppError::BadRequest(format!("{{{}}}", parts.join(", "))))
-    }
 }
 
 fn check_name(errors: &mut Errors, name: Option<&str>) {

@@ -72,3 +72,13 @@ Im Code: `src/auth.rs`, `src/config.rs`, `tests/common/mod.rs` (Mock-Server mit 
 
 Im Code: `src/tasks/`, `src/extract.rs`, `tests/tasks.rs`.
 
+## Gemeinsame Fehlersammler, `ON CONFLICT`, Katalog-Migration (Etappe 5)
+
+- **Ein Typ für Validierungsfehler:** `FieldErrors` (in `error.rs`) sammelt Meldungen pro Feld und gibt sie mit `finish()` als einen 400er zurück. Task- und Profil-Validierung nutzen denselben Code. Ein `BTreeMap` hält die Felder sortiert, die Meldung ist damit immer gleich.
+- **Zwei Schritte über Systemgrenzen:** `delete_me` ist erst eine Transaktion (alles oder nichts), dann ein HTTP-Aufruf an Clerk. Beides lässt sich nicht atomar machen. Deshalb ist die Reihenfolge bewusst gewählt: Scheitert nur der zweite Schritt, ist ein erneuter Versuch sicher.
+- **`INSERT ... ON CONFLICT DO NOTHING`** legt die Notification-Settings beim ersten Zugriff an, auch wenn zwei Requests gleichzeitig kommen. Danach liest ein normales `SELECT` die Zeile.
+- **`COALESCE($2, spalte)`** macht ein partielles Update in einem Statement: Ein `NULL`-Parameter lässt die Spalte unverändert (dazu passt `Option<T>` = `None`).
+- **Migration aus dem Katalog:** `0004` liest in einem `DO`-Block alle Fremdschlüssel auf `app_user` aus `pg_constraint` und stellt sie um. So deckt sie auch Alt-Tabellen ab, die dieses Repository nicht kennt.
+
+Im Code: `src/users.rs`, `src/notification_settings.rs`, `migrations/0004_user_delete_cascade.sql`, `tests/account.rs`.
+

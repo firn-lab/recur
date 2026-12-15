@@ -12,6 +12,7 @@ pub mod config;
 pub mod db;
 pub mod error;
 pub mod extract;
+pub mod notification_settings;
 pub mod tasks;
 pub mod users;
 
@@ -48,7 +49,16 @@ pub struct AppState {
 pub fn app(state: AppState) -> Router {
     Router::new()
         .route("/api/health", get(health))
-        .route("/api/auth/me", get(users::me))
+        .route(
+            "/api/auth/me",
+            get(users::me)
+                .patch(users::update_me)
+                .delete(users::delete_me),
+        )
+        .route(
+            "/api/auth/me/notification-settings",
+            get(notification_settings::get).patch(notification_settings::patch),
+        )
         .route(
             "/api/task",
             get(tasks::list)

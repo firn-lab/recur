@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE notification_settings\n         SET email_enabled = COALESCE($2, email_enabled),\n             push_enabled = COALESCE($3, push_enabled),\n             reminder_lead_time = COALESCE($4, reminder_lead_time)\n         WHERE user_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "Bool",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2d1e2deae07772d6a5f304332e3afa3b201134bb830dba78819f89a643171d3b"
+}

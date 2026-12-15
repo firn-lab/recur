@@ -3,6 +3,8 @@
 //! Handler geben `Result<T, AppError>` zurück. Axum wandelt einen `Err` über das
 //! Trait [`IntoResponse`] in eine JSON-Antwort mit Status und `message` um.
 
+use std::collections::BTreeMap;
+
 use axum::{
     Json,
     extract::rejection::{JsonRejection, PathRejection, QueryRejection},
@@ -60,6 +62,27 @@ impl IntoResponse for AppError {
             "message": message,
         });
         (status, Json(body)).into_response()
+    }
+}
+
+/// Sammelt Validierungsfehler pro Feld und formatiert sie wie Spring
+/// (`{feld=Meldung, ...}`, alphabetisch nach Feldname).
+#[derive(Default)]
+pub struct FieldErrors(BTreeMap<&'static str, &'static str>);
+
+impl FieldErrors {
+    /// Merkt sich einen Fehler für ein Feld (ein Feld hat höchstens einen).
+    pub fn add(&mut self, field: &'static str, message: &'static str) {
+        self.0.insert(field, message);
+    }
+
+    /// `Ok`, wenn kein Fehler gesammelt wurde, sonst ein 400 mit allen Meldungen.
+    pub fn finish(self) -> Result<(), AppError> {
+        if self.0.is_empty() {
+            return Ok(());
+        }
+        let parts: Vec<String> = self.0.iter().map(|(f, m)| format!("{f}={m}")).collect();
+        Err(AppError::BadRequest(format!("{{{}}}", parts.join(", "))))
     }
 }
 
