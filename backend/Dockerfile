@@ -1,16 +1,24 @@
-FROM eclipse-temurin:25-jdk-alpine AS build
+FROM rust:1-slim-bookworm AS build
 WORKDIR /app
+# query! prüft SQL beim Kompilieren: im Build gibt es keine DB, also gilt der eingecheckte Cache in .sqlx/.
+ENV SQLX_OFFLINE=true
 
-COPY gradlew .
-COPY gradle gradle
-COPY build.gradle* settings.gradle* ./
-RUN chmod +x gradlew && ./gradlew dependencies --no-daemon || true
+# Abhängigkeiten zuerst bauen, damit Docker sie cached, solange sich Cargo.toml/Cargo.lock nicht ändern.
+COPY Cargo.toml Cargo.lock ./
+RUN mkdir src && echo "fn main() {}" > src/main.rs && echo "" > src/lib.rs \
+    && cargo build --release --locked && rm -rf src
 
-COPY . .
-RUN chmod +x gradlew && ./gradlew bootJar --no-daemon
+COPY .sqlx .sqlx
+COPY migrations migrations
+COPY src src
+# touch: Cargo soll die echten Quellen neu bauen, nicht den Platzhalter aus dem Cache.
+RUN touch src/main.rs src/lib.rs && cargo build --release --locked
 
-FROM eclipse-temurin:25-jre-alpine
+FROM debian:bookworm-slim
 WORKDIR /app
-COPY --from=build /app/build/libs/*.jar app.jar
+# HTTPS-Zertifikate für Aufrufe an Clerk (JWKS, Backend API).
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /app/target/release/recur-backend /usr/local/bin/recur-backend
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["recur-backend"]

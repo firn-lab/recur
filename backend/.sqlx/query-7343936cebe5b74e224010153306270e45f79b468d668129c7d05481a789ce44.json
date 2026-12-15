@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM notification_log WHERE task_id IN\n         (SELECT id FROM task WHERE user_id = $1 AND ($2::uuid IS NULL OR id = $2))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7343936cebe5b74e224010153306270e45f79b468d668129c7d05481a789ce44"
+}

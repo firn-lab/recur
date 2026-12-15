@@ -22,6 +22,7 @@ import {
   type Project,
 } from "@/services/groupService";
 import { isUnauthorized } from "@/services/api";
+import { GROUPS_ENABLED } from "@/constants/features";
 import { useAuth } from "@/contexts/AuthContext";
 
 type GroupsContextValue = {
@@ -110,7 +111,8 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (isAuthLoading) return;
 
-    if (!isAuthenticated) {
+    // Bei ausgeschalteten Gruppen (Phase 2) nichts laden: leere Liste wie ohne Gruppen.
+    if (!isAuthenticated || !GROUPS_ENABLED) {
       // Intentional: reset local state in response to the AuthContext
       // singleton logging out, not derivable during render - there's no
       // per-user instance of this provider to key-remount instead.

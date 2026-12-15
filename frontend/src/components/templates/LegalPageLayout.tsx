@@ -19,7 +19,7 @@ function LegalPageLayout({
   const router = useRouter();
 
   return (
-    <div className="flex min-h-svh w-full justify-center bg-background px-4 py-8">
+    <div className="flex min-h-svh w-full justify-center px-4 py-8">
       <div className="w-full max-w-3xl">
         <Button
           variant="ghost"

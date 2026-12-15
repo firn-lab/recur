@@ -1,5 +1,2 @@
-.gradle
-build
-.git
-.idea
-*.iml
+target
+.env

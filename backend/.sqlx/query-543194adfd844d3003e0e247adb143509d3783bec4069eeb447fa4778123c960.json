@@ -1,0 +1,117 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.id AS task_id, t.user_id AS \"user_id!\", t.name,\n                  t.date_until AS \"date_until!\", t.start_time,\n                  o.reminder_lead_time AS \"override_lead?\",\n                  s.reminder_lead_time AS \"settings_lead?\",\n                  s.push_enabled AS \"push_enabled?\",\n                  ARRAY(SELECT l.type FROM notification_log l\n                        WHERE l.task_id = t.id AND l.recipient_id = t.user_id) AS \"sent!: Vec<String>\"\n           FROM task t\n           JOIN app_user u ON u.id = t.user_id\n           LEFT JOIN task_reminder_override o ON o.task_id = t.id AND o.user_id = t.user_id\n           LEFT JOIN notification_settings s ON s.user_id = t.user_id\n           WHERE t.is_archived IS NOT TRUE\n             AND t.date_until IS NOT NULL\n             AND u.enabled IS NOT FALSE\n             AND (SELECT count(*) FROM notification_log l\n                  WHERE l.task_id = t.id AND l.recipient_id = t.user_id) < 2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "task_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "date_until!",
+        "type_info": "Timestamp",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "date_until"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "start_time",
+        "type_info": "Timestamp",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "start_time"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "override_lead?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "task_reminder_override",
+            "name": "reminder_lead_time"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "settings_lead?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "notification_settings",
+            "name": "reminder_lead_time"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "push_enabled?",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "notification_settings",
+            "name": "push_enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "sent!: Vec<String>",
+        "type_info": "VarcharArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "543194adfd844d3003e0e247adb143509d3783bec4069eeb447fa4778123c960"
+}

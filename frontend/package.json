@@ -15,6 +15,9 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
+    "@clerk/localizations": "^4.29.5",
+    "@clerk/nextjs": "^7.15.0",
+    "@clerk/ui": "^1.47.5",
     "@ducanh2912/next-pwa": "^10.2.9",
     "@tailwindcss/postcss": "^4.3.2",
     "axios": "^1.18.1",
@@ -24,7 +27,6 @@
     "formik": "^2.4.9",
     "lucide-react": "^1.23.0",
     "next": "^16.3.4",
-    "next-themes": "^0.4.6",
     "react": "^19.2.7",
     "react-day-picker": "^10.0.1",
     "react-dom": "^19.2.7",
