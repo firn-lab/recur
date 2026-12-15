@@ -2,7 +2,7 @@
 
 Rust-Neuschreibung des Recur-Backends mit [Axum](https://docs.rs/axum) (Issue #296). Das Spring-Backend in `backend/` bleibt bis zum Cutover (Etappe 8) bestehen.
 
-Stand: **Etappe 5 (Konto und Settings)**. Endpunkte: `GET /api/health`, `/api/auth/me` (inkl. Notification-Settings), `/api/task` (siehe unten). Alles ausser `health` braucht ein Clerk-Token.
+Stand: **Etappe 6 (Web-Push)**. Endpunkte: `GET /api/health`, `/api/auth/me` (inkl. Notification-Settings), `/api/task`, `/api/push` (siehe unten). Alles ausser `health` braucht ein Clerk-Token. Dazu läuft der Erinnerungs-Scheduler im Hintergrund.
 
 ## Aufbau
 
@@ -16,6 +16,9 @@ Stand: **Etappe 5 (Konto und Settings)**. Endpunkte: `GET /api/health`, `/api/au
 | `src/clerk.rs` | Clerk Backend API (User-Daten beim ersten Login) |
 | `src/users.rs` | `app_user`: suchen, per E-Mail verknüpfen, anlegen; `GET`/`PATCH`/`DELETE /api/auth/me` |
 | `src/notification_settings.rs` | `GET`/`PATCH /api/auth/me/notification-settings` |
+| `src/push.rs` | Push-Versand (Verschlüsselung, VAPID, Endpoint-Allowlist) |
+| `src/subscriptions.rs` | `GET /api/push/vapid-public-key`, `POST`/`DELETE /api/push/subscriptions` |
+| `src/reminders.rs` | Scheduler: Erinnerung und «Überfällig» per Push |
 | `src/error.rs` | `AppError` → einheitliche JSON-Fehlerantwort |
 | `src/extract.rs` | `AppJson`/`AppPath`/`AppQuery`: Axum-Extractors, deren Fehler als `AppError` kommen |
 | `src/tasks/` | Task-Endpunkte: `mod.rs` (Handler), `model.rs` (Typen, Validierung), `progress.rs` (Fortschritt, reine Funktionen), `queries.rs` (SQL) |
@@ -42,7 +45,7 @@ curl localhost:8080/api/health   # {"status":"UP"}
 
 - Alle Tabellen liegen im Schema `data`. Jede Verbindung setzt `search_path=data`, im SQL steht kein `data.`-Präfix.
 - `migrations/0001_baseline.sql` ist idempotent: Sie legt auf einer leeren DB alles an und lässt die bestehende (von Hibernate erzeugte) Prod-DB unberührt. Altlasten des Spring-Backends werden nicht angefasst.
-- Neue Migration: `cargo sqlx migrate add <name>`, danach `cargo sqlx prepare -- --all-targets` und das geänderte `.sqlx/` mit einchecken. Ohne `.sqlx/` bricht der Docker-Build ab (`SQLX_OFFLINE=true`).
+- Neue Migration: `cargo sqlx migrate add <name>`. Nach jeder Änderung an einer `query!`-Abfrage oder Migration `scripts/prepare-sqlx.sh` ausführen und das geänderte `.sqlx/` mit einchecken. Das Skript nutzt eine frische Wegwerf-DB (Docker) nur mit den Rust-Migrationen, wie CI. Gegen die lokale Entwicklungs-DB (Hibernate-Schema) kann der Cache abweichen und CI scheitert dann an `prepare --check`. Ohne `.sqlx/` bricht der Docker-Build ab (`SQLX_OFFLINE=true`).
 - `sqlx-cli` einmalig installieren: `cargo install sqlx-cli --no-default-features --features postgres,rustls`.
 - Der Pool hat keine TLS-Unterstützung (interne DB im Docker-Netz).
 
@@ -75,6 +78,8 @@ docker run --rm -p 8080:8080 recur-backend-rs
 | `CLERK_ISSUER` | – (Pflicht) | Frontend-API-URL der Clerk-Instanz (`iss` der Tokens). Das JWKS wird von `<issuer>/.well-known/jwks.json` geladen |
 | `CLERK_AUTHORIZED_PARTIES` | – (Pflicht) | Erlaubte Frontend-Origins (`azp`), kommagetrennt |
 | `CLERK_SECRET_KEY` | – (Pflicht) | Secret-Key für die Clerk Backend API (nie committen) |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | leer = Push aus | VAPID-Schlüsselpaar (base64url). Beide oder keiner |
+| `VAPID_SUBJECT` | `mailto:noreply@recur.app` | Kontakt für den Push-Dienst |
 | `PORT` | `8080` | Port des Servers |
 | `RUST_LOG` | `info` | Log-Level, z. B. `debug` oder `recur_backend=debug,tower_http=debug` |
 
@@ -105,6 +110,19 @@ Nur eigene, persönliche Tasks. Gruppen/Projekte (Phase 2) gibt es nicht, die Gr
 | `GET` / `PATCH /api/auth/me/notification-settings` | `emailEnabled` (ohne Wirkung), `pushEnabled`, `reminderLeadTime`. `PATCH` ist partiell, die Zeile entsteht beim ersten Zugriff mit Standardwerten |
 
 **Konto löschen:** Erst eine DB-Transaktion (Tasks samt Kindzeilen, dann `DELETE FROM app_user`, den Rest räumen die Fremdschlüssel aus Migration `0004` auf), danach `DELETE /v1/users/{id}` bei Clerk. Scheitert Clerk, antwortet das Backend 503, die Daten sind aber schon gelöscht. Ein erneuter Versuch klappt: Das Token gilt noch, der User wird leer neu angelegt und samt Clerk-User gelöscht.
+
+## Web-Push und Erinnerungen
+
+| Methode und Pfad | Zweck |
+| --- | --- |
+| `GET /api/push/vapid-public-key` | `{"publicKey": "..."}` für `pushManager.subscribe` (`""`, wenn Push nicht konfiguriert ist) |
+| `POST /api/push/subscriptions` | Gerät anmelden (201), Body wie `PushSubscription.toJSON()`. Idempotent, ein anderer User mit demselben Browser übernimmt die Subscription |
+| `DELETE /api/push/subscriptions?endpoint=…` | Gerät abmelden (204), nur eigene |
+
+- **Endpoint-Allowlist (SSRF-Schutz):** Das Backend sendet HTTP-Requests an die vom Browser gemeldete URL. Deshalb sind nur `https` und bekannte Push-Dienste erlaubt (FCM, Mozilla, Apple, Windows, siehe `src/push.rs`). Neuer Dienst: Konstante dort ergänzen. Weiterleitungen werden nicht gefolgt.
+- **Scheduler:** Ein `tokio`-Task prüft eine Minute nach dem Start und danach alle 15 Minuten die Tasks (nicht archiviert, mit Fälligkeit, aktives Konto). Erinnerung ab `Fälligkeit − Vorlauf` (Task-Override, sonst Kontoeinstellung, sonst 24 h), «Überfällig» 1 Stunde (mit Startzeit) bzw. 1 Tag (ohne) nach der Fälligkeit. Pro Task, User und Typ höchstens eine Nachricht (`notification_log`). Bei ausgeschaltetem Push wird nur eingetragen, nicht gesendet. Ein Postgres-Advisory-Lock sorgt dafür, dass bei mehreren Instanzen nur eine arbeitet.
+- **Ohne VAPID-Keys** sind Push und Scheduler aus (es werden keine Erinnerungen als gesendet eingetragen). Sind sie gesetzt, aber ungültig oder passen nicht zusammen, startet das Backend nicht.
+- **Keys erzeugen** (Node): `node -e 'const c=require("crypto").createECDH("prime256v1");c.generateKeys();const b=x=>x.toString("base64url");console.log("VAPID_PUBLIC_KEY="+b(c.getPublicKey()));console.log("VAPID_PRIVATE_KEY="+b(c.getPrivateKey()))'`. Pro Umgebung ein eigenes Paar, den privaten Schlüssel nie committen.
 
 ## Auth (Clerk)
 

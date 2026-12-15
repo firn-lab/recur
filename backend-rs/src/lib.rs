@@ -13,6 +13,9 @@ pub mod db;
 pub mod error;
 pub mod extract;
 pub mod notification_settings;
+pub mod push;
+pub mod reminders;
+pub mod subscriptions;
 pub mod tasks;
 pub mod users;
 
@@ -22,13 +25,13 @@ use axum::{
     Json, Router,
     extract::State,
     http::StatusCode,
-    routing::{get, put},
+    routing::{get, post, put},
 };
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower_http::trace::TraceLayer;
 
-use crate::auth::Authenticator;
+use crate::{auth::Authenticator, push::PushService};
 
 /// Gemeinsamer Zustand, den Axum jedem Handler und Extractor bereitstellt.
 ///
@@ -39,6 +42,8 @@ pub struct AppState {
     pub pool: PgPool,
     /// Token-Prüfung (geteilt, hält den JWKS-Cache).
     pub auth: Arc<Authenticator>,
+    /// Web-Push-Versand. `None`, wenn keine VAPID-Keys konfiguriert sind.
+    pub push: Option<Arc<PushService>>,
 }
 
 /// Baut den Router mit allen Routen der Anwendung.
@@ -58,6 +63,14 @@ pub fn app(state: AppState) -> Router {
         .route(
             "/api/auth/me/notification-settings",
             get(notification_settings::get).patch(notification_settings::patch),
+        )
+        .route(
+            "/api/push/vapid-public-key",
+            get(subscriptions::vapid_public_key),
+        )
+        .route(
+            "/api/push/subscriptions",
+            post(subscriptions::subscribe).delete(subscriptions::unsubscribe),
         )
         .route(
             "/api/task",
