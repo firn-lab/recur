@@ -2,7 +2,7 @@
 
 **your habits, your way**
 
-Recur is a full-stack habit/task tracker: a Rust (Axum) backend and a
+Ritmo is a full-stack habit/task tracker: a Rust (Axum) backend and a
 React + TypeScript + Next.js frontend, backed by Postgres. Sign-in runs through
 Clerk.
 
@@ -60,7 +60,7 @@ once before).
 
 ## Installing as an app (PWA)
 
-Recur is installable as a Progressive Web App — after installing, it opens
+Ritmo is installable as a Progressive Web App — after installing, it opens
 full-screen from a home screen icon, no browser chrome, no app store.
 
 **Android (Chrome)**: open the site, tap the **⋮** menu, then **Add to Home

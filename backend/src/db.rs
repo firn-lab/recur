@@ -17,7 +17,7 @@ const MAX_CONNECTIONS: u32 = 5;
 ///
 /// ```no_run
 /// # async fn demo() -> Result<(), sqlx::Error> {
-/// let pool = recur_backend::db::connect("postgres://postgres:postgres@localhost:5436/recur").await?;
+/// let pool = ritmo_backend::db::connect("postgres://postgres:postgres@localhost:5436/recur").await?;
 /// # Ok(()) }
 /// ```
 pub async fn connect(url: &str) -> Result<PgPool, sqlx::Error> {

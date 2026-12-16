@@ -1,8 +1,8 @@
 {
-  "productName": "Recur",
-  "name": "recur-desktop",
+  "productName": "Ritmo",
+  "name": "ritmo-desktop",
   "version": "1.0.0",
-  "description": "Recur Desktop Application",
+  "description": "Ritmo Desktop Application",
   "author": "HebbieLabs",
   "main": "dist/main.js",
   "scripts": {
@@ -11,7 +11,7 @@
   },
   "build": {
     "appId": "com.hebbielabs.recur",
-    "productName": "Recur",
+    "productName": "Ritmo",
     "directories": {
       "output": "release"
     },
@@ -22,14 +22,14 @@
       "target": "nsis"
     },
     "nsis": {
-      "artifactName": "Recur-Setup-${version}.${ext}"
+      "artifactName": "Ritmo-Setup-${version}.${ext}"
     },
     "publish": {
       "provider": "generic",
       "url": "https://github.com/firn-lab/recur/releases/download/desktop-latest"
     },
     "protocols": {
-      "name": "Recur",
+      "name": "Ritmo",
       "schemes": [
         "recur"
       ]

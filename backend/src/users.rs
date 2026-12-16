@@ -165,7 +165,7 @@ pub async fn delete_me(
         .await
         .map_err(|_| {
             AppError::ServiceUnavailable(
-                "Dein Konto wurde in Recur gelöscht, der Anmeldedienst war aber nicht erreichbar. Bitte versuche es erneut.",
+                "Dein Konto wurde in Ritmo gelöscht, der Anmeldedienst war aber nicht erreichbar. Bitte versuche es erneut.",
             )
         })?;
     }
