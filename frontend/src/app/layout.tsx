@@ -18,7 +18,7 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "Ritmo",
+  title: { default: "Ritmo", template: "%s | Ritmo" },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
