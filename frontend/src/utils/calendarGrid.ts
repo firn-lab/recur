@@ -116,8 +116,8 @@ export function getMonthLabel(anchor: Date): string {
 /** Whether a (possibly recurring) task occurs on the given calendar day. */
 export function occursOn(task: Task, date: Date): boolean {
   if (!task.startTime) {
-    // Tasks without a startTime (e.g. imported from the Quartalsplan) only
-    // carry a due date. For a one-off task that due date IS the occurrence;
+    // Tasks without a startTime only carry a due date. For a one-off task that
+    // due date IS the occurrence;
     // a repeating task has no anchor to derive a pattern from, so it can't
     // be placed at all.
     return (
