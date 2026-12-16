@@ -1,6 +1,6 @@
 # backend
 
-Rust-Neuschreibung des Recur-Backends mit [Axum](https://docs.rs/axum) (Issue #296). Es ersetzt das frühere Spring-Backend. Der Ordner hieß bis zum Cutover `backend-rs/`, das Spring-Backend lag in `backend/` (entfernt, die Historie liegt in Git).
+Rust-Neuschreibung des Ritmo-Backends mit [Axum](https://docs.rs/axum) (Issue #296). Es ersetzt das frühere Spring-Backend. Der Ordner hieß bis zum Cutover `backend-rs/`, das Spring-Backend lag in `backend/` (entfernt, die Historie liegt in Git).
 
 Endpunkte: `GET /api/health`, `/api/auth/me` (inkl. Notification-Settings), `/api/task`, `/api/push` (siehe unten). Alles ausser `health` braucht ein Clerk-Token. Dazu läuft der Erinnerungs-Scheduler im Hintergrund.
 
@@ -76,8 +76,8 @@ Vor dem Cutover lief ein Vergleichstest (`tests/compare.rs`, inzwischen mit dem 
 ## Docker
 
 ```sh
-docker build -t recur-backend backend
-docker run --rm -p 8080:8080 recur-backend
+docker build -t ritmo-backend backend
+docker run --rm -p 8080:8080 ritmo-backend
 ```
 
 Die CI baut das Image bei jeder Änderung (ohne Push), damit ein kaputtes Dockerfile früh auffällt.
@@ -93,7 +93,7 @@ Die CI baut das Image bei jeder Änderung (ohne Push), damit ein kaputtes Docker
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | leer = Push aus | VAPID-Schlüsselpaar (base64url). Beide oder keiner |
 | `VAPID_SUBJECT` | `mailto:noreply@recur.app` | Kontakt für den Push-Dienst |
 | `PORT` | `8080` | Port des Servers |
-| `RUST_LOG` | `info` | Log-Level, z. B. `debug` oder `recur_backend=debug,tower_http=debug` |
+| `RUST_LOG` | `info` | Log-Level, z. B. `debug` oder `ritmo_backend=debug,tower_http=debug` |
 
 ## Tasks (`/api/task`)
 

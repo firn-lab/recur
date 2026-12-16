@@ -5,7 +5,7 @@ mod common;
 
 use axum::http::StatusCode;
 use common::{MockClerk, app_pool, get_json};
-use recur_backend::{AppState, db};
+use ritmo_backend::{AppState, db};
 use serde_json::json;
 use sqlx::PgPool;
 

@@ -1,6 +1,6 @@
-# Recur Frontend
+# Ritmo Frontend
 
-React + TypeScript + Next.js (App Router) frontend for Recur.
+React + TypeScript + Next.js (App Router) frontend for Ritmo.
 
 ## Getting started
 

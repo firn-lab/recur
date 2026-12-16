@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Recur — a full-stack habit/task tracker. Backend: Rust / Axum (`backend/`, rewritten from Spring Boot in #296). Frontend: React + TypeScript + Next.js (`frontend/`). Sign-in via Clerk. Postgres via Docker (`database/`).
+Ritmo (repo and internal identifiers: Recur) — a full-stack habit/task tracker. Backend: Rust / Axum (`backend/`, rewritten from Spring Boot in #296). Frontend: React + TypeScript + Next.js (`frontend/`). Sign-in via Clerk. Postgres via Docker (`database/`).
 
 ## Commands
 

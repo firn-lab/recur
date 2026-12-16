@@ -6,7 +6,7 @@ mod common;
 use axum::http::StatusCode;
 use chrono::{DateTime, Duration, TimeZone, Utc};
 use common::{Device, MockClerk, MockPush, app_pool, push_service, send};
-use recur_backend::{AppState, db, push::EndpointPolicy, reminders};
+use ritmo_backend::{AppState, db, push::EndpointPolicy, reminders};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use web_push_native::decrypt;

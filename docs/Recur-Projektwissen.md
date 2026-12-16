@@ -1,8 +1,8 @@
-# Recur – Projektwissen
+# Recur (Ritmo) – Projektwissen
 _Stand: 2026-10-02 · Quelle: 74 Chats, 105 Code-Sessions_
 
 ## Ziel & Stand
-- **Recur** (auch «RECUR»): Webapp als Habit- und Task-Tracker für wiederkehrende Aufgaben mit Fortschritt pro Aufgabe, Favoriten, Archiv, Kalender, Projekten/Gruppen mit geteilten Tasks, Erinnerungen und Push-Benachrichtigungen. Eigenes Projekt von Leon, Repo-Package `ch.noseryoung.domain.recur`.
+- **Ritmo** (bis Dezember 2026 «Recur», Repo, Domain, DB, Container und interne Bezeichner heissen weiter Recur):  Webapp als Habit- und Task-Tracker für wiederkehrende Aufgaben mit Fortschritt pro Aufgabe, Favoriten, Archiv, Kalender, Projekten/Gruppen mit geteilten Tasks, Erinnerungen und Push-Benachrichtigungen. Eigenes Projekt von Leon, Repo-Package `ch.noseryoung.domain.recur`.
 - **Verlauf:**
   - Juni/Juli 2026: React + MUI, Spring Boot, Postgres. Danach Umstieg auf shadcn/ui + Tailwind (ab 06.07.), Atomic-Design-Refactoring, Error Boundaries, Auth mit JWT + Google OAuth2 (10.07.), Docker-Setup.
   - Bis September: Frontend auf **Next.js** (App Router) umgestellt. Deployment auf dem eigenen Homeserver.
@@ -113,3 +113,7 @@ _Stand: 2026-10-02 · Quelle: 74 Chats, 105 Code-Sessions_
 - https://www.shadcn.io/components/dock/menu-dock (Community-Registry, Mobile-Dock)
 - https://github.com/apps/claude (Claude-GitHub-App)
 - https://adoptium.net/de/temurin/releases/?version=17
+
+## Branding (16.12.2026)
+- Sichtbarer App-Name ist «Ritmo». Umbenannt: Crate/Binary `ritmo-backend`, CI-Image-Tag `ritmo-backend`, Desktop `productName`/Installer `Ritmo-Setup-*`, READMEs, Fehlermeldung beim Konto-Löschen.
+- Bewusst unverändert: Repo, Ordner, Postgres-DB/User `recur`, Compose-Container und Volumes, Domain `recur.dpdns.org`, Desktop `appId` und `recur://`-Protokoll (Auto-Update, Deep Links). Homelab (Komodo-Stack, Container, Volumes, Backups) separat, Volumes nie einfach umbenennen.

@@ -19,6 +19,6 @@ WORKDIR /app
 # HTTPS-Zertifikate für Aufrufe an Clerk (JWKS, Backend API).
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=build /app/target/release/recur-backend /usr/local/bin/recur-backend
+COPY --from=build /app/target/release/ritmo-backend /usr/local/bin/ritmo-backend
 EXPOSE 8080
-ENTRYPOINT ["recur-backend"]
+ENTRYPOINT ["ritmo-backend"]
