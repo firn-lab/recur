@@ -3,7 +3,6 @@ import { useRouter, usePathname } from "next/navigation";
 import { History, Home, Heart, Archive, Calendar, Users } from "lucide-react";
 import { Toaster } from "@/components/ui/sonner";
 import { AddTaskProvider } from "@/contexts/AddTaskContext";
-import { ImportQuartalsplanProvider } from "@/contexts/ImportQuartalsplanContext";
 import Fab from "@/components/atoms/FloatingActionButton";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { useNavigationBar } from "@/hooks/useNavigationBar";
@@ -29,7 +28,7 @@ function isEnabledRoute({ path }: { path: string }) {
   return GROUPS_ENABLED || path !== "/groups";
 }
 
-// Desktop-Sidebar: alle 5 Ziele, unverändert.
+// Desktop-Sidebar: alle Ziele als flache Liste.
 const NAV_ROUTES = [
   { path: "/", label: "Neuste", icon: History },
   { path: "/favorites", label: "Favoriten", icon: Heart },
@@ -82,49 +81,47 @@ function DefaultLayout({ children, pageTitle }: DefaultLayoutProps) {
 
   return (
     <AddTaskProvider>
-      <ImportQuartalsplanProvider>
-        <SidebarProvider>
-          {!isMobile && <AppSidebar destinations={destinations} />}
+      <SidebarProvider>
+        {!isMobile && <AppSidebar destinations={destinations} />}
 
-          <SidebarInset>
-            <AppBar
-              title={pageTitle}
-              isPrimaryRoute={activeValue !== ""}
-              showAddTaskButton={FAB_ROUTES.has(pathname)}
-            />
+        <SidebarInset>
+          <AppBar
+            title={pageTitle}
+            isPrimaryRoute={activeValue !== ""}
+            showAddTaskButton={FAB_ROUTES.has(pathname)}
+          />
 
-            <div
-              className={cn(
-                "flex mx-auto w-full max-w-6xl px-6 py-4",
-                isMobile ? "pb-32" : "pb-24",
-              )}
-            >
-              <main className="w-full">{children}</main>
-            </div>
-
-            <Toaster
-              position="bottom-left"
-              offset={
-                isMobile ? { bottom: MOBILE_BOTTOM_CLEARANCE } : undefined
-              }
-              mobileOffset={
-                isMobile ? { bottom: MOBILE_BOTTOM_CLEARANCE } : undefined
-              }
-            />
-            {/* Mobile: der "+"-Button sitzt jetzt in der AppBar statt hier (#208) - Desktop unverändert. */}
-            {!isMobile && FAB_ROUTES.has(pathname) && (
-              <Fab className="fixed right-4 bottom-4" />
+          <div
+            className={cn(
+              "flex mx-auto w-full max-w-6xl px-6 py-4",
+              isMobile ? "pb-32" : "pb-24",
             )}
+          >
+            <main className="w-full">{children}</main>
+          </div>
 
-            {isMobile && (
-              <BottomNavigation
-                destinations={mobileDestinations}
-                activeValue={activeValue}
-              />
-            )}
-          </SidebarInset>
-        </SidebarProvider>
-      </ImportQuartalsplanProvider>
+          <Toaster
+            position="bottom-left"
+            offset={
+              isMobile ? { bottom: MOBILE_BOTTOM_CLEARANCE } : undefined
+            }
+            mobileOffset={
+              isMobile ? { bottom: MOBILE_BOTTOM_CLEARANCE } : undefined
+            }
+          />
+          {/* Mobile: der "+"-Button sitzt jetzt in der AppBar statt hier (#208) - Desktop unverändert. */}
+          {!isMobile && FAB_ROUTES.has(pathname) && (
+            <Fab className="fixed right-4 bottom-4" />
+          )}
+
+          {isMobile && (
+            <BottomNavigation
+              destinations={mobileDestinations}
+              activeValue={activeValue}
+            />
+          )}
+        </SidebarInset>
+      </SidebarProvider>
     </AddTaskProvider>
   );
 }
