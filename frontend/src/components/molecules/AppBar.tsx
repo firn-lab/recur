@@ -47,40 +47,41 @@ function AppBar({
 
   if (isMobile) {
     return (
-      <header className="sticky top-0 z-20 grid h-16 shrink-0 grid-cols-[2.75rem_1fr_2.75rem] items-center bg-transparent px-4 backdrop-blur-2xl">
-        {isPrimaryRoute && user ? (
-          <button
-            type="button"
-            aria-label="Account"
-            onClick={() => router.push("/account")}
-            className="justify-self-start rounded-full"
-          >
-            <UserAvatar user={user} className="h-10 w-10" />
-          </button>
-        ) : (
+      <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 bg-transparent px-4 backdrop-blur-2xl">
+        {!isPrimaryRoute && (
           <Button
             variant="ghost"
             size="icon-sm"
             aria-label="Zurück"
-            className="-ml-1 justify-self-start"
+            className="-ml-1"
             onClick={() => router.push(backHref)}
           >
             <ChevronLeft />
           </Button>
         )}
-        <h1 className="truncate text-center text-lg font-semibold text-foreground">
+        <h1 className="min-w-0 flex-1 truncate text-2xl font-semibold tracking-tight text-foreground">
           {title}
         </h1>
         {showAddTaskButton && (
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
             aria-label="Neue Aufgabe hinzufügen"
-            className="justify-self-end rounded-full border border-white/30 bg-white/15 shadow-[0_8px_20px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.08)] backdrop-blur-[17px] supports-backdrop-filter:bg-white/10"
+            className="size-10 rounded-full"
             onClick={() => openAddTaskForm()}
           >
             <Plus />
           </Button>
+        )}
+        {isPrimaryRoute && user && (
+          <button
+            type="button"
+            aria-label="Account"
+            onClick={() => router.push("/account")}
+            className="rounded-full"
+          >
+            <UserAvatar user={user} className="h-10 w-10" />
+          </button>
         )}
       </header>
     );
