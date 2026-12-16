@@ -22,7 +22,6 @@ function getPageTitle(pathname: string): string {
       "Einstellungen"
     );
   }
-  if (pathname === "/account") return "Account";
   return "";
 }
 

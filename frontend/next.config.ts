@@ -42,6 +42,11 @@ const withPWA = withPWAInit({
 const nextConfig: NextConfig = {
   reactStrictMode: true,
 
+  // Die Account-Seite ist in den Einstellungen aufgegangen (alte Lesezeichen).
+  redirects: async () => [
+    { source: "/account", destination: "/settings", permanent: true },
+  ],
+
   // Next 16's dev server auto-generates AGENTS.md/CLAUDE.md in this
   // directory otherwise, which collides with the repo's own hand-maintained
   // root CLAUDE.md and just adds noise on every `yarn dev`.

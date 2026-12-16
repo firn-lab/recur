@@ -13,7 +13,7 @@ type AppBarProps = {
   title?: string;
   // Ob die aktuelle Route eines der 5 primären NAV_ROUTES-Ziele ist - auf
   // Mobile entscheidet das, ob links das Account-Avatar (primäre Route) oder
-  // ein Zurück-Chevron (z.B. /account, /settings) angezeigt wird.
+  // ein Zurück-Chevron (z.B. /settings) angezeigt wird.
   isPrimaryRoute?: boolean;
   // Ob "Aufgabe hinzufügen" auf dieser Route Sinn ergibt (deckt sich mit
   // FAB_ROUTES in DefaultLayout, von dort durchgereicht statt hier
@@ -37,14 +37,9 @@ function AppBar({
   // Eine Ebene nach oben statt router.back(): als installierte PWA kann z.B.
   // /settings/notifications ohne In-App-Historie geöffnet werden (letzter
   // Screen beim Schliessen), dann liefe router.back() ins Leere.
-  let backHref: string;
-  if (pathname === "/account") {
-    backHref = "/settings";
-  } else {
-    const segments = pathname.split("/").filter(Boolean);
-    segments.pop();
-    backHref = segments.length ? `/${segments.join("/")}` : "/";
-  }
+  const segments = pathname.split("/").filter(Boolean);
+  segments.pop();
+  const backHref = segments.length ? `/${segments.join("/")}` : "/";
 
   if (isMobile) {
     return (
@@ -76,7 +71,7 @@ function AppBar({
         {isPrimaryRoute && user && (
           <button
             type="button"
-            aria-label="Account"
+            aria-label="Einstellungen"
             onClick={() => router.push("/settings")}
             className="flex rounded-full"
           >
