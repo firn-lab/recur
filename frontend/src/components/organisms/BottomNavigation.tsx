@@ -138,7 +138,7 @@ function BottomNavigation({
   return (
     <nav
       ref={navRef}
-      className="fixed z-20 flex touch-none items-stretch rounded-full border bg-sidebar/95 shadow-lg backdrop-blur supports-backdrop-filter:bg-sidebar/80"
+      className="fixed z-20 flex touch-none items-stretch rounded-full border border-white/40 bg-sidebar shadow-lg backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10"
       style={{
         left: NAV_EDGE_INSET,
         right: NAV_EDGE_INSET,

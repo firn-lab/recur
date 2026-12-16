@@ -95,7 +95,7 @@ function DefaultLayout({ children, pageTitle }: DefaultLayoutProps) {
 
             <div
               className={cn(
-                "flex mx-auto w-full max-w-6xl px-6 py-4",
+                "flex mx-auto w-full max-w-6xl px-4 py-2 md:px-6 md:py-4",
                 isMobile ? "pb-32" : "pb-24",
               )}
             >

@@ -61,7 +61,7 @@ function TaskCardGrid({
     <div>
       <div
         className={cn(
-          "grid w-full gap-4 p-4",
+          "grid w-full gap-3 py-3 md:gap-4 md:p-4",
           direction === "column" ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-2",
         )}
       >
