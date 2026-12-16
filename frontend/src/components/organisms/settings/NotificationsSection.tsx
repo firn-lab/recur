@@ -6,6 +6,7 @@ import {
   enablePushNotifications,
 } from "@/services/pushService";
 import { Skeleton } from "@/components/ui/skeleton";
+import SettingsCard from "@/components/atoms/SettingsCard/SettingsCard";
 import NotificationForm from "./NotificationForm";
 import useNotificationSettings from "@/hooks/useNotificationSettings";
 
@@ -48,14 +49,15 @@ function NotificationsSection({ initialSettings }: NotificationsSectionProps) {
   };
 
   return (
-    <>
+    <SettingsCard id="notifications" className="gap-1.5">
+      <h2 className="text-base font-semibold">Benachrichtigungen</h2>
       <NotificationForm
         values={settings}
         disabled={saving}
         onFieldChange={handleFieldChange}
       />
-      {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
-    </>
+      {error && <p className="text-sm text-destructive">{error}</p>}
+    </SettingsCard>
   );
 }
 

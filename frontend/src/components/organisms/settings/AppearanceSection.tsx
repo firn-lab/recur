@@ -1,67 +1,45 @@
-import { Moon, Palette, Sun } from "lucide-react";
-import useDarkMode from "@/hooks/useDarkMode";
+import useDarkMode, { type Theme } from "@/hooks/useDarkMode";
 import InstallAppCard from "@/components/organisms/settings/InstallAppCard";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import SettingsCard from "@/components/atoms/SettingsCard/SettingsCard";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+const THEMES: { value: Theme; label: string }[] = [
+  { value: "light", label: "Hell" },
+  { value: "dark", label: "Dunkel" },
+  { value: "system", label: "System" },
+];
 
 function AppearanceSection() {
-  const { isDark, toggleDark } = useDarkMode();
+  const { theme, setTheme } = useDarkMode();
 
   return (
-    <div className="flex flex-col gap-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Farbschema</CardTitle>
-          <CardDescription>
-            Wähle, ob Recur im hellen oder dunklen Modus angezeigt wird.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex gap-2">
-          <Button
-            variant={!isDark ? "default" : "outline"}
-            onClick={() => toggleDark(false)}
-          >
-            <Sun className="h-4 w-4" />
-            Hell
-          </Button>
-          <Button
-            variant={isDark ? "default" : "outline"}
-            onClick={() => toggleDark(true)}
-          >
-            <Moon className="h-4 w-4" />
-            Dunkel
-          </Button>
-        </CardContent>
-      </Card>
-
+    <>
+      <SettingsCard
+        id="appearance"
+        className="xl:flex-row xl:items-center xl:justify-between"
+      >
+        <div className="flex flex-col gap-0.5">
+          <h2 className="text-base font-semibold">Erscheinungsbild</h2>
+          <span className="text-[13px] text-muted-foreground">
+            Farbschema der App.
+          </span>
+        </div>
+        <Tabs value={theme} onValueChange={(v) => setTheme(v as Theme)}>
+          <TabsList className="gap-1 rounded-[16px] border bg-inset p-1 group-data-horizontal/tabs:h-auto max-xl:w-full">
+            {THEMES.map(({ value, label }) => (
+              <TabsTrigger
+                key={value}
+                value={value}
+                className="h-[34px] rounded-[12px] border-0 px-4 text-[13px] font-semibold text-muted-foreground data-active:bg-inset-active data-active:text-foreground dark:data-active:bg-inset-active dark:data-active:shadow-none"
+              >
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      </SettingsCard>
       <InstallAppCard />
-
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Palette />
-          </EmptyMedia>
-          <EmptyTitle>Weitere Optionen</EmptyTitle>
-          <EmptyDescription>
-            Weitere Anpassungen am Erscheinungsbild sind noch nicht verfügbar
-            und folgen später.
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
-    </div>
+    </>
   );
 }
 

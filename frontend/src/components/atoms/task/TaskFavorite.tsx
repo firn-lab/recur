@@ -1,4 +1,4 @@
-import { Heart } from "lucide-react";
+import { Heart } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +12,7 @@ function TaskFavorite({ isFavorite, onClick }: TaskFavoriteProps) {
     <Button
       variant="ghost"
       size="icon-sm"
-      className="hover:bg-accent"
+      className="size-8 rounded-[10px] hover:bg-accent"
       aria-label={
         isFavorite ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen"
       }

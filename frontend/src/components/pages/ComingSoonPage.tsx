@@ -1,4 +1,4 @@
-import { TerminalIcon } from "lucide-react";
+import { TerminalIcon } from "@/components/ui/icons";
 import {
   Card,
   CardHeader,

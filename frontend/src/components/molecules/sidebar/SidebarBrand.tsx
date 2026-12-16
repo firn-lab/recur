@@ -1,5 +1,5 @@
-import { SidebarHeader, SidebarMenuButton } from "@/components/ui/sidebar";
-import { TerminalIcon } from "lucide-react";
+import { SidebarHeader } from "@/components/ui/sidebar";
+import RecurLogo from "@/components/atoms/RecurLogo/RecurLogo";
 
 type SidebarBrandProps = {
   onClick: () => void;
@@ -8,15 +8,16 @@ type SidebarBrandProps = {
 function SidebarBrand({ onClick }: SidebarBrandProps) {
   return (
     <SidebarHeader>
-      <SidebarMenuButton size="lg" onClick={onClick}>
-        <div className="flex aspect-square size-10 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-          <TerminalIcon className="size-5" />
-        </div>
-        <div className="grid flex-1 text-left text-base leading-tight">
-          <span className="truncate font-medium">Recur</span>
-          <span className="truncate text-sm">Just Habits.</span>
-        </div>
-      </SidebarMenuButton>
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex w-full cursor-pointer flex-col items-start gap-1.5 rounded-lg px-2 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+      >
+        <RecurLogo className="h-7 w-auto" />
+        <span className="text-sm text-muted-foreground">
+          Just Habits.
+        </span>
+      </button>
     </SidebarHeader>
   );
 }

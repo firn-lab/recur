@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { addWeeks, addMonths, addDays, isSameDay } from "date-fns";
-import { ArrowRight, ArrowLeft, Menu, CalendarDays } from "lucide-react";
+import { ArrowRight, ArrowLeft, Menu, CalendarDays } from "@/components/ui/icons";
 import { useTasksContext } from "@/contexts/TasksContext";
 import { useAddTask } from "@/contexts/AddTaskContext";
 import { useAuth } from "@/contexts/AuthContext";

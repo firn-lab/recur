@@ -1,9 +1,16 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { History, Home, Heart, Archive, Calendar, Users } from "lucide-react";
+import {
+  History,
+  Home,
+  Heart,
+  Archive,
+  Calendar,
+  Users,
+  SlidersHorizontal,
+} from "@/components/ui/icons";
 import { Toaster } from "@/components/ui/sonner";
 import { AddTaskProvider } from "@/contexts/AddTaskContext";
-import Fab from "@/components/atoms/FloatingActionButton";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { useNavigationBar } from "@/hooks/useNavigationBar";
 import { cn } from "@/lib/utils";
@@ -35,7 +42,11 @@ const NAV_ROUTES = [
   { path: "/archive", label: "Archiv", icon: Archive },
   { path: "/calendar", label: "Kalender", icon: Calendar },
   { path: "/groups", label: "Gruppen", icon: Users },
+  { path: "/settings", label: "Einstellungen", icon: SlidersHorizontal },
 ] as const;
+
+// Kartenraster nutzen die ganze Breite, alle anderen Seiten bleiben schmal.
+const WIDE_ROUTES = new Set(["/", "/favorites", "/archive", "/settings"]);
 
 // Mobile Bottom Nav: nur noch 3 Ziele - Favoriten/Archiv sind dort keine
 // eigenen Tabs mehr, sondern Vorschau-Sektionen auf der Start-Seite
@@ -81,7 +92,10 @@ function DefaultLayout({ children, pageTitle }: DefaultLayoutProps) {
 
   return (
     <AddTaskProvider>
-      <SidebarProvider>
+      <SidebarProvider
+        // 256px Sidebar + 20px Aussenabstand
+        style={{ "--sidebar-width": "17.25rem" } as CSSProperties}
+      >
         {!isMobile && <AppSidebar destinations={destinations} />}
 
         <SidebarInset>
@@ -93,8 +107,9 @@ function DefaultLayout({ children, pageTitle }: DefaultLayoutProps) {
 
           <div
             className={cn(
-              "flex mx-auto w-full max-w-6xl px-6 py-4",
-              isMobile ? "pb-32" : "pb-24",
+              "flex mx-auto w-full",
+              isMobile ? "px-4 pt-1 pb-32" : "px-5 pt-1 pb-6",
+              !WIDE_ROUTES.has(pathname) && "max-w-6xl",
             )}
           >
             <main className="w-full">{children}</main>
@@ -109,11 +124,6 @@ function DefaultLayout({ children, pageTitle }: DefaultLayoutProps) {
               isMobile ? { bottom: MOBILE_BOTTOM_CLEARANCE } : undefined
             }
           />
-          {/* Mobile: der "+"-Button sitzt jetzt in der AppBar statt hier (#208) - Desktop unverändert. */}
-          {!isMobile && FAB_ROUTES.has(pathname) && (
-            <Fab className="fixed right-4 bottom-4" />
-          )}
-
           {isMobile && (
             <BottomNavigation
               destinations={mobileDestinations}

@@ -1,12 +1,12 @@
 import { useCallback, useMemo } from "react";
 import { usePathname } from "next/navigation";
-import type { LucideIcon } from "lucide-react";
+import type { Icon } from "@/components/ui/icons";
 
 export type NavigationDestination = {
   path: string;
   navigate: () => void;
   label: string;
-  icon: LucideIcon;
+  icon: Icon;
 };
 
 export function useNavigationBar(destinations: NavigationDestination[]) {

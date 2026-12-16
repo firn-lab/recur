@@ -1,4 +1,4 @@
-import { MoreVertical } from "lucide-react";
+import { MoreVertical } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -108,10 +108,10 @@ function TaskCardMenu({
             <Button
               variant="ghost"
               size="icon"
-              className="text-foreground hover:bg-accent hover:text-accent-foreground"
+              className="size-8 rounded-[10px] text-muted-foreground hover:bg-accent hover:text-accent-foreground"
               aria-label="Aufgaben-Menü"
             >
-              <MoreVertical className="h-5 w-5" />
+              <MoreVertical className="size-4" />
             </Button>
           }
         />

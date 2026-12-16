@@ -1,4 +1,4 @@
-import { ChevronRight, RotateCcw } from "lucide-react";
+import { ChevronRight, RotateCcw } from "@/components/ui/icons";
 import { Formik, type FormikProps } from "formik";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";

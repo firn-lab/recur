@@ -5,7 +5,7 @@ import {
   SquareCheck,
   Trash2Icon,
   XIcon,
-} from "lucide-react";
+} from "@/components/ui/icons";
 
 type ArchiveSelectionToolbarProps = {
   selectMode: boolean;

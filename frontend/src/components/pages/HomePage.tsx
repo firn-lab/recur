@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronRight, FilePlus2 } from "lucide-react";
+import { ChevronRight, FilePlus2 } from "@/components/ui/icons";
 import type { Task } from "@/types/task";
 import Empty from "@/components/molecules/Empty";
 import { type SortOptions, sortTasks } from "@/utils/sortTasks";
@@ -54,6 +54,8 @@ type MobileHomeSectionsProps = {
   archivedTasks: Task[];
   sortBy: SortOptions;
   setSortBy: (value: SortOptions) => void;
+  frequencyFilter: FrequencyFilterValue;
+  setFrequencyFilter: (value: FrequencyFilterValue) => void;
   onOpenAddTask: () => void;
   onToggleFavorite: (taskId: string) => void;
   onToggleArchive: (taskId: string) => void;
@@ -69,6 +71,8 @@ function MobileHomeSections({
   archivedTasks,
   sortBy,
   setSortBy,
+  frequencyFilter,
+  setFrequencyFilter,
   onOpenAddTask,
   onToggleFavorite,
   onToggleArchive,
@@ -107,10 +111,18 @@ function MobileHomeSections({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <SectionHeader
-          title="Alle Aufgaben"
-          action={<Sorter sortBy={sortBy} setSortBy={setSortBy} />}
-        />
+        <div>
+          <FrequencyFilter
+            value={frequencyFilter}
+            onChange={setFrequencyFilter}
+          />
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <span className="text-[13px] text-muted-foreground">
+            {sortedTasks.length} Aufgaben
+          </span>
+          <Sorter sortBy={sortBy} setSortBy={setSortBy} />
+        </div>
         {sortedTasks.length === 0 ? (
           <Empty
             icon={() => <FilePlus2 className="w-12 h-12 text-gray-400" />}
@@ -223,6 +235,8 @@ function HomePage() {
         archivedTasks={archivedTasks}
         sortBy={sortBy}
         setSortBy={setSortBy}
+        frequencyFilter={frequencyFilter}
+        setFrequencyFilter={setFrequencyFilter}
         onOpenAddTask={openAddTaskForm}
         onToggleFavorite={handleToggleFavorite}
         onToggleArchive={handleToggleArchive}
@@ -248,7 +262,7 @@ function HomePage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-4">
+      <div className="mb-5 flex items-center justify-between gap-4">
         <FrequencyFilter
           value={frequencyFilter}
           onChange={setFrequencyFilter}

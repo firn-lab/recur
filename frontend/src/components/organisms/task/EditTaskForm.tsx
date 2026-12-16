@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/ui/icons";
 import { Formik } from "formik";
 import type { Task, TaskCategory, TaskFrequency } from "@/types/task";
 import AppDialog from "@/components/molecules/dialog/AppDialog";

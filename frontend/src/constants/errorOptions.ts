@@ -5,11 +5,11 @@ import {
   ServerCrash,
   UserX,
   WifiOff,
-  type LucideIcon,
-} from "lucide-react";
+  type Icon,
+} from "@/components/ui/icons";
 
 export type ErrorOption = {
-  icon: LucideIcon;
+  icon: Icon;
   message: string;
 };
 

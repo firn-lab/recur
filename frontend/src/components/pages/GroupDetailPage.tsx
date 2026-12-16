@@ -7,7 +7,7 @@ import {
   ArchiveIcon,
   ArchiveRestoreIcon,
   ShieldIcon,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import LoadingButton from "@/components/atoms/loading/LoadingButton";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";

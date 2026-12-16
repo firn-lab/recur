@@ -1,5 +1,5 @@
 import { useRouter } from "next/navigation";
-import { ChevronRight, Scale } from "lucide-react";
+import { ChevronRight, Scale } from "@/components/ui/icons";
 import {
   Collapsible,
   CollapsibleContent,

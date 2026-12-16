@@ -6,7 +6,7 @@ import {
   TriangleAlertIcon,
   OctagonXIcon,
   Loader2Icon,
-} from "lucide-react";
+} from "@/components/ui/icons";
 
 // next-themes' useTheme() ist hier bewusst nicht verwendet: die App hat
 // keinen ThemeProvider im Baum, Dark Mode läuft stattdessen über die

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Check } from "lucide-react";
+import { Check } from "@/components/ui/icons";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,8 @@ import { useTasksContext } from "@/contexts/TasksContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useGroupsContext } from "@/contexts/GroupsContext";
 import useNow from "@/hooks/useNow";
-import { isOverdue } from "@/utils/taskCompletions";
+import { FREQUENCY_INTERVAL_DAYS, isOverdue } from "@/utils/taskCompletions";
+import { useBreakpoint } from "@/hooks/useBreakpoint";
 import OverdueBadge from "@/components/atoms/task/OverdueBadge";
 
 type TaskCardProps = {
@@ -114,6 +115,13 @@ function TaskCard({
 
   const [detailOpen, setDetailOpen] = useState(false);
 
+  // Ein Segment pro Haken, solange sie in eine Zeile passen.
+  const isMobile = useBreakpoint() === "mobile";
+  const interval = FREQUENCY_INTERVAL_DAYS[task.frequency];
+  const checks =
+    interval && task.daysInSpan ? Math.round(task.daysInSpan / interval) : 0;
+  const segments = checks >= 1 && checks <= 31 ? checks : 10;
+
   const now = useNow();
   const overdue = !isArchivedForCurrentUser(task) && isOverdue(task, now);
 
@@ -131,7 +139,7 @@ function TaskCard({
   return (
     <Card
       className={cn(
-        "flex h-full flex-col cursor-pointer transition-colors",
+        "flex h-full flex-col cursor-pointer transition-colors min-h-[184px] gap-0 rounded-[20px] border border-glass-border bg-glass shadow-glass ring-0 backdrop-blur-[24px] backdrop-saturate-[1.3] [--card-spacing:18px] max-md:min-h-0 max-md:[--card-spacing:--spacing(4)]",
         overdue && "border-destructive",
         selectMode && selected && "ring-2 ring-primary",
         className,
@@ -160,7 +168,7 @@ function TaskCard({
         }
       }}
     >
-      <CardContent className="flex flex-1 flex-col gap-3">
+      <CardContent className="flex flex-1 flex-col gap-3.5 max-md:gap-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <span
@@ -240,7 +248,7 @@ function TaskCard({
             )}
           </div>
         </div>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1 max-md:gap-0.5">
           <div className="line-clamp-1">
             <TaskTitle title={task.name} />
           </div>
@@ -255,10 +263,13 @@ function TaskCard({
             {overdue && <OverdueBadge />}
           </div>
         </div>
-        <div className="mt-auto flex items-end justify-between gap-4 pt-2">
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <ProgressSegments value={clampedProgress} />
+        <div className="mt-auto flex items-end justify-between gap-3.5">
+          <div className="flex min-w-0 flex-1 flex-col gap-2 max-md:gap-[7px]">
+            <ProgressSegments value={clampedProgress} segments={segments} />
             <span className="text-xs text-muted-foreground">
+              {!isMobile &&
+                checks > 0 &&
+                `${task.amountDid ?? task.completions?.length ?? 0} von ${checks} · `}
               {Math.round(clampedProgress)} %
             </span>
           </div>
@@ -298,7 +309,12 @@ function TaskCard({
                 <Button
                   size="icon"
                   variant={doneForCurrentPeriod ? "default" : "outline"}
-                  className="size-10 rounded-full"
+                  className={cn(
+                    "size-10 rounded-full",
+                    "[&_svg]:size-[18px] [&_svg]:stroke-[2.4]",
+                    !doneForCurrentPeriod &&
+                      "border-border bg-transparent dark:border-border dark:bg-transparent",
+                  )}
                   // Geteilte Projekt-Tasks (ausserhalb von #152) behalten die alte
                   // Sperre; persönliche Tasks sind stattdessen toggle-bar (Klick
                   // macht das Häkchen wieder rückgängig).

@@ -1,4 +1,3 @@
-import { CalendarRange } from "lucide-react";
 import { formatDate } from "@/utils/formatDate";
 
 type TaskTimeFrameProps = {
@@ -20,8 +19,7 @@ function TaskTimeFrame({ start, end }: TaskTimeFrameProps) {
           : "Kein Zeitraum angegeben";
 
   return (
-    <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-      <CalendarRange className="h-4 w-4" />
+    <div className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
       <span>{label}</span>
     </div>
   );

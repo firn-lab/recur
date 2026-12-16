@@ -25,7 +25,7 @@ function SidebarNavigation({
             <SidebarMenuButton
               isActive={activeValue === destination.path}
               onClick={() => handleNavigation(destination.path)}
-              className="rounded-lg px-3 text-base font-medium"
+              className="gap-3 rounded-[12px] px-3 text-base font-medium text-muted-foreground data-active:bg-inset-active data-active:text-foreground data-active:shadow-sm dark:data-active:shadow-none"
             >
               <destination.icon className="size-5" />
               <span>{destination.label}</span>

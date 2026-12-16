@@ -28,7 +28,7 @@ function ProgressSegments({
           key={i}
           className={cn(
             "h-1.5 flex-1 rounded-full transition-colors duration-300",
-            i < filled ? "bg-primary" : "bg-foreground/15",
+            i < filled ? "bg-primary" : "bg-foreground/12 dark:bg-foreground/14",
           )}
         />
       ))}
