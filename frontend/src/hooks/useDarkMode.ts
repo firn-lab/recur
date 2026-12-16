@@ -29,6 +29,11 @@ function setTheme(theme: Theme) {
       ? window.matchMedia("(prefers-color-scheme: dark)").matches
       : theme === "dark",
   );
+  // Statusleiste (iOS/Android) folgt der App, nicht dem System.
+  const color = getIsDark() ? "#0a0a0a" : "#eff0f2";
+  document
+    .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+    .forEach((meta) => (meta.content = color));
   listeners.forEach((listener) => listener());
 }
 
