@@ -61,8 +61,8 @@ function TaskCardGrid({
     <div>
       <div
         className={cn(
-          "grid w-full gap-4 p-4",
-          direction === "column" ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-2",
+          "grid w-full gap-3 md:gap-4",
+          direction === "column" ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-2 xl:grid-cols-3",
         )}
       >
         {visibleTasks.map((task) => (

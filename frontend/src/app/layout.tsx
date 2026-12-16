@@ -18,12 +18,12 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "Recur",
+  title: { default: "Ritmo", template: "%s | Ritmo" },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Recur",
+    title: "Ritmo",
   },
   icons: {
     apple: "/icons/apple-touch-icon.png",

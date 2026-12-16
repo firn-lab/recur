@@ -1,4 +1,4 @@
-import { Download } from "lucide-react";
+import { Download } from "@/components/ui/icons";
 import useInstallPrompt from "@/hooks/useInstallPrompt";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +21,7 @@ function InstallAppCard() {
       <CardHeader>
         <CardTitle>App installieren</CardTitle>
         <CardDescription>
-          Recur als eigene App mit Icon und eigenem Fenster nutzen.
+          Ritmo als eigene App mit Icon und eigenem Fenster nutzen.
         </CardDescription>
       </CardHeader>
       <CardContent>

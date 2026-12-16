@@ -19,7 +19,7 @@ use axum::{
 use base64ct::{Base64UrlUnpadded, Encoding};
 use http_body_util::BodyExt;
 use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
-use recur_backend::{
+use ritmo_backend::{
     AppState,
     auth::{AuthConfig, Authenticator},
     push::{EndpointPolicy, PushService, VapidConfig},
@@ -41,7 +41,7 @@ const KID: &str = "test-key-1";
 
 /// Pool mit demselben `search_path=data` wie im Betrieb, auf der Test-DB.
 pub async fn app_pool(test_pool: &PgPool) -> PgPool {
-    recur_backend::db::connect_with(test_pool.connect_options().as_ref().clone())
+    ritmo_backend::db::connect_with(test_pool.connect_options().as_ref().clone())
         .await
         .unwrap()
 }
@@ -225,7 +225,7 @@ pub async fn send(
         }
         None => Body::empty(),
     };
-    let response = recur_backend::app(state.clone())
+    let response = ritmo_backend::app(state.clone())
         .oneshot(request.body(body).unwrap())
         .await
         .unwrap();

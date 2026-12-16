@@ -33,7 +33,7 @@ async fn table_count(pool: &PgPool) -> i64 {
 #[sqlx::test(migrations = false)]
 async fn baseline_creates_all_tables_on_empty_db(test_pool: PgPool) {
     let pool = app_pool(&test_pool).await;
-    recur_backend::db::migrate(&pool).await.unwrap();
+    ritmo_backend::db::migrate(&pool).await.unwrap();
     assert_eq!(table_count(&pool).await, MVP_TABLES.len() as i64);
 }
 
@@ -47,8 +47,8 @@ async fn baseline_keeps_legacy_schema_and_data(test_pool: PgPool) {
         .unwrap();
 
     // ... Migration darf nichts kaputt machen (zweimal: muss idempotent sein) ...
-    recur_backend::db::migrate(&pool).await.unwrap();
-    recur_backend::db::migrate(&pool).await.unwrap();
+    ritmo_backend::db::migrate(&pool).await.unwrap();
+    ritmo_backend::db::migrate(&pool).await.unwrap();
 
     // ... die Altdaten und Altspalten bleiben unberührt.
     let task = sqlx::query("SELECT name, project_id FROM task")
@@ -66,7 +66,7 @@ async fn baseline_keeps_legacy_schema_and_data(test_pool: PgPool) {
 #[sqlx::test(migrations = false)]
 async fn backfill_converts_legacy_counters_once(test_pool: PgPool) {
     let pool = app_pool(&test_pool).await;
-    recur_backend::db::migrate(&pool).await.unwrap();
+    ritmo_backend::db::migrate(&pool).await.unwrap();
     sqlx::query("INSERT INTO app_user (id, email, first_name) VALUES ('11111111-1111-1111-1111-111111111111', 'a@example.com', 'A')")
         .execute(&pool)
         .await
@@ -164,8 +164,8 @@ async fn user_deletion_cascades_through_legacy_tables(test_pool: PgPool) {
         .await
         .unwrap();
     // Zweimal migrieren: auch `0004` ist idempotent.
-    recur_backend::db::migrate(&pool).await.unwrap();
-    recur_backend::db::migrate(&pool).await.unwrap();
+    ritmo_backend::db::migrate(&pool).await.unwrap();
+    ritmo_backend::db::migrate(&pool).await.unwrap();
 
     let user = "11111111-1111-1111-1111-111111111111"; // aus der Fixture
     raw_sql(
@@ -217,7 +217,7 @@ async fn tasks_with_legacy_child_rows_can_be_deleted(test_pool: PgPool) {
         .execute(&pool)
         .await
         .unwrap();
-    recur_backend::db::migrate(&pool).await.unwrap();
+    ritmo_backend::db::migrate(&pool).await.unwrap();
 
     let clerk = MockClerk::start().await;
     clerk.add_user("user_ada", "ada@example.com", true, Some("Ada"));

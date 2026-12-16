@@ -138,7 +138,7 @@ function BottomNavigation({
   return (
     <nav
       ref={navRef}
-      className="fixed z-20 flex touch-none items-stretch rounded-full border bg-sidebar/95 shadow-lg backdrop-blur supports-backdrop-filter:bg-sidebar/80"
+      className="fixed z-20 flex touch-none items-stretch h-16 rounded-full border border-glass-border bg-glass shadow-glass backdrop-blur-[24px] backdrop-saturate-[1.3]"
       style={{
         left: NAV_EDGE_INSET,
         right: NAV_EDGE_INSET,
@@ -148,7 +148,7 @@ function BottomNavigation({
         // unnötig hoch/den unteren Abstand ungleich grösser wirken als den
         // seitlichen. max() sorgt nur auf Geräten ohne Safe-Area (Android)
         // dafür, dass der Abstand nicht unter NAV_EDGE_INSET fällt.
-        bottom: `max(${NAV_EDGE_INSET}, env(safe-area-inset-bottom))`,
+        bottom: "max(1rem, env(safe-area-inset-bottom))",
       }}
       aria-label="Hauptnavigation"
       onPointerDown={handlePointerDown}
@@ -168,7 +168,7 @@ function BottomNavigation({
       <div
         aria-hidden
         className={cn(
-          "absolute rounded-full bg-sidebar-accent",
+          "absolute rounded-full bg-inset-active",
           (dragLeftPx === null || releaseTargetIndex !== null) &&
             "transition-[left,opacity] duration-300 ease-out",
           activeIndex === -1 && dragLeftPx === null && "opacity-0",
@@ -193,13 +193,13 @@ function BottomNavigation({
             aria-label={label}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "relative z-10 flex flex-1 flex-col items-center justify-center gap-0.5 py-3 text-xs transition-colors",
+              "relative z-10 flex flex-1 flex-col items-center justify-center gap-0.5 text-xs transition-colors",
               isActive
                 ? "font-semibold text-sidebar-accent-foreground"
                 : "font-medium text-muted-foreground",
             )}
           >
-            <Icon className="h-5 w-5" />
+            <Icon className="h-5 w-5" strokeWidth={1.8} />
             <span>{label}</span>
           </button>
         );

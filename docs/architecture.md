@@ -1,6 +1,6 @@
 # Architecture
 
-An overview of how Recur is put together, for contributors who don't want to
+An overview of how Ritmo is put together, for contributors who don't want to
 reverse-engineer it from the code. (Agent-facing conventions — commands,
 known issues, style rules — live in `CLAUDE.md`; this doc is about how the
 system fits together.)
@@ -32,7 +32,7 @@ introduction to the Rust concepts used.
 
 **Auth**: the frontend sends the Clerk session token as
 `Authorization: Bearer <token>`. The `AuthUser` extractor verifies signature
-(JWKS, RS256), issuer and authorized party, then resolves the Recur user by
+(JWKS, RS256), issuer and authorized party, then resolves the Ritmo user by
 `clerk_user_id`. There are no cookies and no CSRF handling. Every `task`
 query is scoped to that user — there is no cross-user query path.
 

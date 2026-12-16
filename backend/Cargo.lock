@@ -1844,30 +1844,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "recur-backend"
-version = "0.1.0"
-dependencies = [
- "axum",
- "base64ct",
- "chrono",
- "dotenvy",
- "http-body-util",
- "jsonwebtoken",
- "reqwest",
- "serde",
- "serde_json",
- "sqlx",
- "tokio",
- "tower",
- "tower-http 0.7.1",
- "tracing",
- "tracing-subscriber",
- "url",
- "uuid",
- "web-push-native",
-]
-
-[[package]]
 name = "redox_syscall"
 version = "0.5.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1952,6 +1928,30 @@ dependencies = [
  "libc",
  "untrusted",
  "windows-sys 0.52.0",
+]
+
+[[package]]
+name = "ritmo-backend"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "base64ct",
+ "chrono",
+ "dotenvy",
+ "http-body-util",
+ "jsonwebtoken",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tokio",
+ "tower",
+ "tower-http 0.7.1",
+ "tracing",
+ "tracing-subscriber",
+ "url",
+ "uuid",
+ "web-push-native",
 ]
 
 [[package]]

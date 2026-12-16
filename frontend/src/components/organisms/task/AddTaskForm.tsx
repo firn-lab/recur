@@ -1,6 +1,5 @@
-import { ChevronRight, RotateCcw } from "lucide-react";
+import { ChevronRight, RotateCcw } from "@/components/ui/icons";
 import { Formik, type FormikProps } from "formik";
-import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -124,7 +123,7 @@ function AddTaskFormFields({
       submitDisabled={submitDisabled}
       submitLabel="Aufgabe erstellen"
     >
-      <h2 className="mb-2 pr-16 text-lg font-bold">Neue Aufgabe hinzufügen</h2>
+      <h2 className="pr-16 text-lg font-bold">Neue Aufgabe hinzufügen</h2>
 
       <Tooltip>
         <TooltipTrigger
@@ -143,8 +142,6 @@ function AddTaskFormFields({
         />
         <TooltipContent>Zurücksetzen</TooltipContent>
       </Tooltip>
-
-      <Separator className="mb-3" />
 
       <form onSubmit={formikHandleSubmit}>
         <TaskBasicsFields

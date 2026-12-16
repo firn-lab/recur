@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { deleteCurrentUser, logout } from "@/services/authService";
 import { Button } from "@/components/ui/button";
+import SettingsCard from "@/components/atoms/SettingsCard/SettingsCard";
 import ConfirmDialog from "@/components/molecules/dialog/ConfirmDialog";
 
-/** Privatsphäre: im MVP nur das Löschen des Kontos (Sichtbarkeit und Analytics-Schalter gibt es erst mit Gruppen bzw. Analyse, Phase 2). */
 function PrivacySection() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
@@ -26,31 +26,42 @@ function PrivacySection() {
   };
 
   return (
-    <div>
-      <h3 className="text-sm font-medium text-destructive">Konto löschen</h3>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Löscht dein Konto und alle zugehörigen Daten unwiderruflich.
-      </p>
-      <ConfirmDialog
-        severity="high"
-        question="Konto löschen"
-        description="Bist du sicher, dass du dein Konto löschen möchtest? Dies kann nicht rückgängig gemacht werden."
-        open={confirmDeleteOpen}
-        onOpenChange={setConfirmDeleteOpen}
-        onConfirm={handleDeleteAccount}
-        confirmText="Löschen"
-        cancelText="Abbrechen"
-        loading={deleting}
-        trigger={
-          <Button variant="destructive" className="mt-3">
-            Konto löschen
-          </Button>
-        }
-      />
-      {deleteError && (
-        <p className="mt-2 text-sm text-destructive">{deleteError}</p>
-      )}
-    </div>
+    <SettingsCard id="account">
+      <h2 className="text-base font-semibold max-md:sr-only">Konto</h2>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          className="h-[42px] rounded-[12px] border-border bg-inset px-[18px] text-sm font-semibold dark:border-border dark:bg-inset"
+          onClick={logout}
+        >
+          Abmelden
+        </Button>
+        <ConfirmDialog
+          severity="high"
+          question="Konto löschen"
+          description="Bist du sicher, dass du dein Konto löschen möchtest? Dies kann nicht rückgängig gemacht werden."
+          open={confirmDeleteOpen}
+          onOpenChange={setConfirmDeleteOpen}
+          onConfirm={handleDeleteAccount}
+          confirmText="Löschen"
+          cancelText="Abbrechen"
+          loading={deleting}
+          trigger={
+            <Button
+              variant="outline"
+              className="h-[42px] rounded-[12px] border-transparent bg-transparent px-4 text-sm font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-transparent dark:bg-transparent dark:hover:bg-destructive/10"
+            >
+              Konto löschen
+            </Button>
+          }
+        />
+      </div>
+      <span className="text-[13px] text-muted-foreground">
+        Beim Löschen werden dein Profil, alle Aufgaben und dein Bild
+        unwiderruflich entfernt.
+      </span>
+      {deleteError && <p className="text-sm text-destructive">{deleteError}</p>}
+    </SettingsCard>
   );
 }
 

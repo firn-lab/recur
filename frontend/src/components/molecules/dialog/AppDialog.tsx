@@ -51,7 +51,11 @@ function AppDialog({
         <DialogFooter>
           {footer ?? (
             <>
-              <Button variant="outline" onClick={onClose}>
+              <Button
+                variant="ghost"
+                className="text-muted-foreground"
+                onClick={onClose}
+              >
                 {closeLabel}
               </Button>
               <LoadingButton

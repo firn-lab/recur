@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 
 type PaginationProps = {
@@ -17,7 +17,7 @@ function Pagination({
   }
 
   return (
-    <div className="flex items-center justify-center gap-3 p-4">
+    <div className="flex items-center justify-center gap-3 pt-6">
       {currentPage > 1 && (
         <Button
           type="button"

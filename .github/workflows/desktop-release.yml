@@ -52,12 +52,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           cd release
-          installer="Recur-Setup-$VERSION.exe"
+          installer="Ritmo-Setup-$VERSION.exe"
           for f in "$installer" "$installer.blockmap" latest.yml; do
             test -f "$f" || { echo "::error::missing build output $f"; exit 1; }
           done
 
-          notes="Windows-Installer für Recur $VERSION.
+          notes="Windows-Installer für Ritmo $VERSION.
 
           Der Installer ist (noch) nicht signiert: Windows SmartScreen zeigt beim ersten Start \"Unbekannter Herausgeber\". Klicke auf \"Weitere Informationen\" und dann auf \"Trotzdem ausführen\"."
 
@@ -67,7 +67,7 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" "$installer" "$installer.blockmap" latest.yml --clobber
           else
             gh release create "$GITHUB_REF_NAME" "$installer" "$installer.blockmap" latest.yml \
-              --title "Recur Desktop $VERSION" --notes "$notes" --latest=false
+              --title "Ritmo Desktop $VERSION" --notes "$notes" --latest=false
           fi
 
           # 2) Fester Update-Ordner "desktop-latest": die URL in desktop/package.json

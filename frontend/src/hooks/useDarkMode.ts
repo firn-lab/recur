@@ -1,25 +1,44 @@
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 
-function useDarkMode() {
-  // The blocking inline script in src/app/layout.tsx already set the
-  // "dark" class on <html> before this component ever rendered client-side
-  // - just read it back instead of re-deriving from localStorage/matchMedia
-  // and flipping state in an effect (that's what caused the load-time flash
-  // this replaces). typeof-guard keeps this safe if ever rendered ahead of
-  // that script for some reason (e.g. during SSR).
-  const [isDark, setIsDark] = useState(
-    () =>
-      typeof document !== "undefined" &&
-      document.documentElement.classList.contains("dark"),
-  );
+export type Theme = "light" | "dark" | "system";
 
-  const toggleDark = (pressed: boolean) => {
-    setIsDark(pressed);
-    document.documentElement.classList.toggle("dark", pressed);
-    localStorage.setItem("theme", pressed ? "dark" : "light");
+const listeners = new Set<() => void>();
+
+function subscribe(callback: () => void) {
+  listeners.add(callback);
+  return () => {
+    listeners.delete(callback);
   };
+}
 
-  return { isDark, toggleDark };
+function getTheme(): Theme {
+  const stored = localStorage.getItem("theme");
+  return stored === "light" || stored === "dark" ? stored : "system";
+}
+
+function getIsDark() {
+  return document.documentElement.classList.contains("dark");
+}
+
+function setTheme(theme: Theme) {
+  if (theme === "system") localStorage.removeItem("theme");
+  else localStorage.setItem("theme", theme);
+  document.documentElement.classList.toggle(
+    "dark",
+    theme === "system"
+      ? window.matchMedia("(prefers-color-scheme: dark)").matches
+      : theme === "dark",
+  );
+  listeners.forEach((listener) => listener());
+}
+
+// The inline script in app/layout.tsx sets the "dark" class before hydration.
+// shortcut: "system" is resolved on load and on selection, add a matchMedia
+// listener if it should follow OS changes while the app is open.
+function useDarkMode() {
+  const isDark = useSyncExternalStore(subscribe, getIsDark, () => false);
+  const theme = useSyncExternalStore(subscribe, getTheme, () => "system");
+  return { isDark, theme, setTheme };
 }
 
 export default useDarkMode;

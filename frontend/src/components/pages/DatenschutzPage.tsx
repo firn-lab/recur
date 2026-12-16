@@ -11,7 +11,7 @@ function DatenschutzPage() {
     >
       <p className="text-muted-foreground">
         Diese Datenschutzerklärung informiert dich darüber, welche
-        personenbezogenen Daten bei der Nutzung von Recur verarbeitet werden,
+        personenbezogenen Daten bei der Nutzung von Ritmo verarbeitet werden,
         gemäss Schweizer Datenschutzgesetz (revDSG) und, soweit anwendbar, der
         EU-Datenschutz-Grundverordnung (DSGVO).
       </p>
@@ -40,11 +40,13 @@ function DatenschutzPage() {
             läuft ausschliesslich über Google, vermittelt durch unseren
             Anmeldedienstleister Clerk (siehe Abschnitt "Anmeldung über Clerk
             und Google"). Beim ersten Login übernehmen wir diese Angaben von
-            Clerk in dein Recur-Konto; Name und E-Mail-Adresse kannst du danach
-            in Recur anpassen, ohne dass sich Google oder Clerk ändern.
+            Clerk in dein Ritmo-Konto; Name und E-Mail-Adresse kannst du danach
+            in Ritmo anpassen, ohne dass sich Google oder Clerk ändern. Ein in
+            Ritmo hochgeladenes Profilbild wird bei Clerk gespeichert; wir
+            speichern nur dessen Adresse.
             Zusätzlich speichern wir die eindeutige Konto-ID, die Clerk für dich
-            vergibt, damit wir dich bei jedem Login deinem Recur-Konto zuordnen
-            können. Besteht bereits ein Recur-Konto mit derselben, bestätigten
+            vergibt, damit wir dich bei jedem Login deinem Ritmo-Konto zuordnen
+            können. Besteht bereits ein Ritmo-Konto mit derselben, bestätigten
             E-Mail-Adresse, wird es mit deiner Anmeldung verknüpft. Diese
             Verknüpfung wird zusammen mit deinem Konto gelöscht.
           </li>
@@ -144,7 +146,7 @@ function DatenschutzPage() {
         </h2>
         <p>
           Wir verarbeiten diese Daten ausschliesslich, um dir die Kernfunktionen
-          von Recur bereitzustellen: Authentifizierung, Speicherung und Anzeige
+          von Ritmo bereitzustellen: Authentifizierung, Speicherung und Anzeige
           deiner Aufgaben, sowie die Zusammenarbeit in geteilten
           Gruppen/Projekten. Es findet keine Weitergabe an Dritte zu
           Werbezwecken statt.
@@ -174,7 +176,7 @@ function DatenschutzPage() {
           IP-Adresse, Browser) deiner Sitzungen. Weil Clerk seinen Sitz in den
           USA hat, können diese Daten ausserhalb der Schweiz/EU verarbeitet
           werden. Es gelten zusätzlich die Datenschutzbestimmungen von Clerk und
-          Google. Wir erhalten von Clerk nur die für dein Recur-Konto nötigen
+          Google. Wir erhalten von Clerk nur die für dein Ritmo-Konto nötigen
           Angaben (siehe "Kontodaten") und geben keine Aufgabendaten an Clerk
           oder Google weiter. Löschst du dein Konto, löschen wir auch deinen
           Eintrag bei Clerk.
@@ -186,7 +188,7 @@ function DatenschutzPage() {
           Desktop-App (Windows)
         </h2>
         <p>
-          Die Desktop-App zeigt dieselbe Recur-Oberfläche wie der Browser, es
+          Die Desktop-App zeigt dieselbe Ritmo-Oberfläche wie der Browser, es
           werden also dieselben Daten verarbeitet wie oben beschrieben. Die
           Sitzungs-Cookies liegen lokal im Profilordner der App und sind mit
           Schlüsseln deines Windows-Kontos verschlüsselt.

@@ -1,7 +1,7 @@
 import Empty from "@/components/molecules/Empty";
 import ConfirmDialog from "@/components/molecules/dialog/ConfirmDialog";
 import ArchiveSelectionToolbar from "@/components/molecules/ArchiveSelectionToolbar";
-import { OctagonXIcon } from "lucide-react";
+import { OctagonXIcon } from "@/components/ui/icons";
 import { useTasksContext } from "@/contexts/TasksContext";
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";

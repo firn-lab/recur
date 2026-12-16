@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { useField } from "formik";
-import { CalendarIcon, X } from "lucide-react";
+import { CalendarIcon, X } from "@/components/ui/icons";
 import { de } from "date-fns/locale";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";

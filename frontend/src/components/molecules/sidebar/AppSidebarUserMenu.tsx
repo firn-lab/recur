@@ -3,7 +3,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { LogOut, Settings, User } from "lucide-react";
+import { LogOut, Settings } from "@/components/ui/icons";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 
@@ -13,10 +13,6 @@ function AppSidebarUserMenu() {
 
   return (
     <DropdownMenuContent align="end" sideOffset={8} className="min-w-48">
-      <DropdownMenuItem onClick={() => router.push("/account")}>
-        <User className="h-4 w-4" />
-        Account
-      </DropdownMenuItem>
       <DropdownMenuItem onClick={() => router.push("/settings")}>
         <Settings className="h-4 w-4" />
         Einstellungen

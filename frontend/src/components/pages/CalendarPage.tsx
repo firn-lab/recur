@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { addWeeks, addMonths, addDays, isSameDay } from "date-fns";
-import { ArrowRight, ArrowLeft, Menu, CalendarDays } from "lucide-react";
+import { ArrowRight, ArrowLeft, Menu, CalendarDays } from "@/components/ui/icons";
 import { useTasksContext } from "@/contexts/TasksContext";
 import { useAddTask } from "@/contexts/AddTaskContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -189,7 +189,7 @@ function CalendarPage() {
     view === "month" ? getMonthLabel(anchorDate) : getWeekLabel(weekDays);
 
   return (
-    <div className={cn("flex gap-6", !showSidebar && "flex-col gap-5")}>
+    <div className={cn("flex gap-6", !showSidebar && "flex-col gap-4")}>
       {showSidebar && (
         <aside className="flex w-72 shrink-0 flex-col gap-3">
           <div className="flex items-center justify-between gap-2 px-1">
@@ -226,7 +226,7 @@ function CalendarPage() {
         </aside>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col gap-5">
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
         {!showSidebar ? (
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
@@ -302,17 +302,27 @@ function CalendarPage() {
 
             <div className="flex items-center gap-0.5 self-start rounded-full border border-border p-0.5">
               <Button
-                variant={view === "month" ? "default" : "ghost"}
+                variant="ghost"
                 size="sm"
-                className="rounded-full"
+                className={cn(
+                  "rounded-full",
+                  view === "month"
+                    ? "bg-inset-active text-foreground hover:bg-inset-active dark:hover:bg-inset-active"
+                    : "text-muted-foreground",
+                )}
                 onClick={() => setView("month")}
               >
                 Monat
               </Button>
               <Button
-                variant={view === "week" ? "default" : "ghost"}
+                variant="ghost"
                 size="sm"
-                className="rounded-full"
+                className={cn(
+                  "rounded-full",
+                  view === "week"
+                    ? "bg-inset-active text-foreground hover:bg-inset-active dark:hover:bg-inset-active"
+                    : "text-muted-foreground",
+                )}
                 onClick={() => setView("week")}
               >
                 Woche
@@ -357,17 +367,27 @@ function CalendarPage() {
 
             <div className="flex items-center gap-0.5 rounded-full border border-border p-0.5">
               <Button
-                variant={view === "month" ? "default" : "ghost"}
+                variant="ghost"
                 size="sm"
-                className="rounded-full"
+                className={cn(
+                  "rounded-full",
+                  view === "month"
+                    ? "bg-inset-active text-foreground hover:bg-inset-active dark:hover:bg-inset-active"
+                    : "text-muted-foreground",
+                )}
                 onClick={() => setView("month")}
               >
                 Monat
               </Button>
               <Button
-                variant={view === "week" ? "default" : "ghost"}
+                variant="ghost"
                 size="sm"
-                className="rounded-full"
+                className={cn(
+                  "rounded-full",
+                  view === "week"
+                    ? "bg-inset-active text-foreground hover:bg-inset-active dark:hover:bg-inset-active"
+                    : "text-muted-foreground",
+                )}
                 onClick={() => setView("week")}
               >
                 Woche
@@ -376,14 +396,14 @@ function CalendarPage() {
           </div>
         )}
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2 max-md:-mx-4 max-md:flex-nowrap max-md:overflow-x-auto max-md:px-4 max-md:[scrollbar-width:none] max-md:*:shrink-0">
           <button
             type="button"
             onClick={() => setActiveCategory("All")}
             aria-pressed={activeCategory === "All"}
             className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
               activeCategory === "All"
-                ? "bg-primary text-primary-foreground"
+                ? "bg-inset-active text-foreground ring-1 ring-foreground/15"
                 : "bg-muted text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -397,7 +417,7 @@ function CalendarPage() {
               aria-pressed={activeCategory === cat}
               className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                 activeCategory === cat
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-inset-active text-foreground ring-1 ring-foreground/15"
                   : "bg-muted text-muted-foreground hover:text-foreground"
               }`}
             >

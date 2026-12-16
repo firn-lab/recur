@@ -1,5 +1,5 @@
 import Empty from "@/components/molecules/Empty";
-import { OctagonXIcon } from "lucide-react";
+import { OctagonXIcon } from "@/components/ui/icons";
 import { useTasksContext } from "@/contexts/TasksContext";
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";

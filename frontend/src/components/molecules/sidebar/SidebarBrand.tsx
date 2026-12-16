@@ -1,5 +1,5 @@
-import { SidebarHeader, SidebarMenuButton } from "@/components/ui/sidebar";
-import { TerminalIcon } from "lucide-react";
+import { SidebarHeader } from "@/components/ui/sidebar";
+import RitmoLogo from "@/components/atoms/RitmoLogo/RitmoLogo";
 
 type SidebarBrandProps = {
   onClick: () => void;
@@ -8,15 +8,13 @@ type SidebarBrandProps = {
 function SidebarBrand({ onClick }: SidebarBrandProps) {
   return (
     <SidebarHeader>
-      <SidebarMenuButton size="lg" onClick={onClick}>
-        <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-          <TerminalIcon className="size-4" />
-        </div>
-        <div className="grid flex-1 text-left text-sm leading-tight">
-          <span className="truncate font-medium">Recur</span>
-          <span className="truncate text-xs">Just Habits.</span>
-        </div>
-      </SidebarMenuButton>
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex w-full cursor-pointer items-center rounded-lg px-2 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+      >
+        <RitmoLogo className="h-11 w-auto" />
+      </button>
     </SidebarHeader>
   );
 }

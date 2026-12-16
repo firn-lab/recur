@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ArrowUpDown } from "lucide-react";
+import { ArrowUpDown } from "@/components/ui/icons";
 import { type SortOptions, SORT_OPTIONS } from "@/utils/sortTasks";
 
 type SorterProps = {
@@ -25,8 +25,8 @@ function Sorter({ sortBy, setSortBy }: SorterProps) {
             squeezing this trigger down to icon-only (#139, regressed from #54
             after an unrelated layout change). Opt out of shrinking entirely so
             it can't happen again regardless of what changes around it. */}
-        <SelectTrigger id="sortBy" className="w-[200px] shrink-0 gap-2">
-          <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
+        <SelectTrigger id="sortBy" className="w-[200px] shrink-0 gap-2 rounded-[12px] border-transparent bg-transparent px-3 text-[13px] font-medium text-muted-foreground hover:bg-inset hover:text-foreground data-[size=default]:h-[42px] dark:bg-transparent dark:hover:bg-inset max-md:w-auto max-md:data-[size=default]:h-9 max-md:[&>svg:last-child]:hidden">
+          <ArrowUpDown className="h-4 w-4 text-muted-foreground max-md:size-3.5" />
           <SelectValue>
             {(value: SortOptions) =>
               SORT_OPTIONS.find((option) => option.value === value)?.label

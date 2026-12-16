@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use recur_backend::{
+use ritmo_backend::{
     AppState,
     auth::Authenticator,
     config::Config,
@@ -27,8 +27,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Fehlt eine Pflichtvariable, bricht der Start mit klarer Meldung ab.
     let config = Config::from_env()?;
-    let pool = recur_backend::db::connect(&config.database_url).await?;
-    recur_backend::db::migrate(&pool).await?;
+    let pool = ritmo_backend::db::connect(&config.database_url).await?;
+    ritmo_backend::db::migrate(&pool).await?;
     // Ungültige oder nicht zusammenpassende VAPID-Keys sind ein Startfehler.
     let push = config
         .vapid
@@ -41,12 +41,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         auth: Arc::new(Authenticator::new(config.auth)),
         push,
     };
-    recur_backend::reminders::spawn(state.clone());
+    ritmo_backend::reminders::spawn(state.clone());
 
     let listener = TcpListener::bind(("0.0.0.0", config.port)).await?;
     tracing::info!("Server läuft auf Port {}", config.port);
 
-    axum::serve(listener, recur_backend::app(state))
+    axum::serve(listener, ritmo_backend::app(state))
         .with_graceful_shutdown(shutdown_signal())
         .await?;
     Ok(())

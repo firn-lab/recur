@@ -4,11 +4,7 @@ import { SETTINGS_SECTIONS } from "@/components/organisms/settings/settingsSecti
 
 function SettingsSectionPage() {
   const { section: sectionId } = useParams<{ section: string }>();
-  // "legal" hat auf Mobile keine eigene Zwischenseite - die Rows in
-  // SettingsPage.tsx verlinken dafür direkt auf /impressum, /datenschutz, /agb.
-  const section = SETTINGS_SECTIONS.find(
-    (s) => s.id === sectionId && s.id !== "legal",
-  );
+  const section = SETTINGS_SECTIONS.find((s) => s.id === sectionId);
 
   if (!section) {
     redirect("/settings");
@@ -17,7 +13,7 @@ function SettingsSectionPage() {
   const { Component, errorMessage } = section;
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-6">
+    <div className="mx-auto flex max-w-xl flex-col gap-4">
       <ReactErrorBoundary variant="inline" errorMessage={errorMessage}>
         <Component />
       </ReactErrorBoundary>

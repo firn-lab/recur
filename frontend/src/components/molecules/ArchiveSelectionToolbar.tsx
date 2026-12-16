@@ -5,7 +5,7 @@ import {
   SquareCheck,
   Trash2Icon,
   XIcon,
-} from "lucide-react";
+} from "@/components/ui/icons";
 
 type ArchiveSelectionToolbarProps = {
   selectMode: boolean;
@@ -28,9 +28,14 @@ function ArchiveSelectionToolbar({
 }: ArchiveSelectionToolbarProps) {
   if (!selectMode) {
     return (
-      <div className="flex items-center justify-between gap-4 px-4 pt-4">
+      <div className="flex items-center justify-between gap-4 pb-3 md:pb-4">
         <div />
-        <Button variant="outline" size="sm" onClick={onEnterSelectMode}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="text-muted-foreground"
+          onClick={onEnterSelectMode}
+        >
           <CheckSquareIcon className="h-4 w-4 mr-1" />
           Auswählen
         </Button>
@@ -39,7 +44,7 @@ function ArchiveSelectionToolbar({
   }
 
   return (
-    <div className="flex items-center justify-between gap-2 px-4 pt-4">
+    <div className="flex items-center justify-between gap-2 pb-3 md:pb-4">
       <span className="text-sm text-muted-foreground">
         {selectedCount} ausgewählt
       </span>

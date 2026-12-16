@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { UsersIcon } from "lucide-react";
+import { UsersIcon } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";

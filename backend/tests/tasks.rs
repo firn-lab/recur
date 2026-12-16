@@ -6,7 +6,7 @@ mod common;
 use axum::http::StatusCode;
 use chrono::{Duration, Utc};
 use common::{MockClerk, app_pool, send};
-use recur_backend::{AppState, db};
+use ritmo_backend::{AppState, db};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 
