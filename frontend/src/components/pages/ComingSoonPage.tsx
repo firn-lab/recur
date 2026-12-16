@@ -3,7 +3,6 @@ import {
   Card,
   CardHeader,
   CardTitle,
-  CardDescription,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import LegalFooterLinks from "@/components/molecules/LegalFooterLinks";
@@ -21,16 +20,15 @@ function ComingSoonPage() {
           </div>
           <div className="flex flex-col items-center gap-1">
             <CardTitle className="text-2xl font-semibold tracking-tight">
-              Recur
+              Ritmo
             </CardTitle>
-            <CardDescription className="text-sm">Just Habits.</CardDescription>
           </div>
           <div className="flex flex-col items-center gap-2 pt-4">
             <span className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
               Bald verfügbar
             </span>
             <p className="text-base text-muted-foreground">
-              Wir bauen gerade an Recur – einem einfachen Habit- und
+              Wir bauen gerade an Ritmo – einem einfachen Habit- und
               Task-Tracker. Schau bald wieder vorbei.
             </p>
           </div>

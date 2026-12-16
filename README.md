@@ -1,4 +1,4 @@
-# Recur
+# Ritmo
 
 **your habits, your way**
 

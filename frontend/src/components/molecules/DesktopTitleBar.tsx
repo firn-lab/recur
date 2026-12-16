@@ -32,7 +32,7 @@ function DesktopTitleBar() {
   return (
     <div aria-hidden="true" className="desktop-titlebar">
       <Image src="/icons/icon-192.png" width={16} height={16} alt="" />
-      <span>Recur</span>
+      <span>Ritmo</span>
     </div>
   );
 }

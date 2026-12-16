@@ -10,7 +10,7 @@ function AgbPage() {
       lastUpdated="15. September 2026"
     >
       <p className="text-muted-foreground">
-        Diese Nutzungsbedingungen regeln die Nutzung von Recur. Mit der
+        Diese Nutzungsbedingungen regeln die Nutzung von Ritmo. Mit der
         Erstellung eines Kontos akzeptierst du die folgenden Bedingungen.
       </p>
 
@@ -19,7 +19,7 @@ function AgbPage() {
           Leistungsbeschreibung
         </h2>
         <p>
-          Recur ist eine kostenlose Anwendung zur Verwaltung von Aufgaben
+          Ritmo ist eine kostenlose Anwendung zur Verwaltung von Aufgaben
           (Tasks), Gewohnheiten, Gruppen und Projekten. Es werden derzeit keine
           kostenpflichtigen Funktionen angeboten.
         </p>
@@ -28,7 +28,7 @@ function AgbPage() {
       <section className="flex flex-col gap-2">
         <h2 className="text-base font-semibold text-foreground">Konto</h2>
         <p>
-          Für die Nutzung von Recur ist ein Konto erforderlich, entweder per
+          Für die Nutzung von Ritmo ist ein Konto erforderlich, entweder per
           E-Mail/Passwort oder über Google-Login. Du bist dafür verantwortlich,
           deine Zugangsdaten geheim zu halten und uns über eine missbräuchliche
           Nutzung deines Kontos zu informieren.
@@ -54,7 +54,7 @@ function AgbPage() {
           Pflichten der Nutzer:innen
         </h2>
         <p>
-          Du verpflichtest dich, Recur nicht für rechtswidrige Zwecke zu nutzen
+          Du verpflichtest dich, Ritmo nicht für rechtswidrige Zwecke zu nutzen
           und keine Inhalte einzustellen, die gegen geltendes Recht oder Rechte
           Dritter verstossen.
         </p>
@@ -65,7 +65,7 @@ function AgbPage() {
           Verfügbarkeit und Haftung
         </h2>
         <p>
-          Recur wird ohne Gewähr für ständige Verfügbarkeit bereitgestellt. Es
+          Ritmo wird ohne Gewähr für ständige Verfügbarkeit bereitgestellt. Es
           besteht kein Anspruch auf unterbrechungsfreien Betrieb. Die Haftung
           für leichte Fahrlässigkeit wird, soweit gesetzlich zulässig,
           ausgeschlossen.
@@ -77,7 +77,7 @@ function AgbPage() {
           Kündigung / Löschung des Kontos
         </h2>
         <p>
-          Du kannst die Nutzung von Recur jederzeit beenden, indem du die
+          Du kannst die Nutzung von Ritmo jederzeit beenden, indem du die
           Löschung deines Kontos beantragst (siehe Datenschutzerklärung). Wir
           behalten uns vor, Konten bei Verstössen gegen diese Bedingungen zu
           sperren oder zu löschen.
