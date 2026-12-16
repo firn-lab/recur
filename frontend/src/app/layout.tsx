@@ -32,8 +32,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eff0f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#e6e8ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#1a1d23" },
   ],
   viewportFit: "cover",
 };
@@ -51,7 +51,7 @@ export const viewport: Viewport = {
 // titleBarOverlay, eine ältere App hat noch die native Leiste und bekäme sonst
 // zwei): Die CSS-Regeln für die eigene Titelleiste hängen daran und greifen so
 // schon im ersten Frame. Im Browser bleibt das Attribut weg.
-const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem("theme");var d=s?s==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d);if(s)document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#0a0a0a":"#eff0f2"})});}catch(e){}try{if(window.recurDesktop&&window.recurDesktop.setTitleBarTheme){document.documentElement.setAttribute("data-desktop","");}}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem("theme");var d=s?s==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d);if(s)document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#1a1d23":"#e6e8ee"})});}catch(e){}try{if(window.recurDesktop&&window.recurDesktop.setTitleBarTheme){document.documentElement.setAttribute("data-desktop","");}}catch(e){}})();`;
 
 function RootLayout({ children }: { children: ReactNode }) {
   return (
