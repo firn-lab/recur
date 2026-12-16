@@ -1,21 +1,42 @@
-# Ritmo
+<p align="center">
+  <img src="docs/assets/ritmo-icon.png" alt="Ritmo" width="112" height="112">
+</p>
 
-**your habits, your way**
+<h1 align="center">Ritmo</h1>
 
-Ritmo is a full-stack habit/task tracker: a Rust (Axum) backend and a
-React + TypeScript + Next.js frontend, backed by Postgres. Sign-in runs through
-Clerk.
+<p align="center"><b>Your habits, your way. A lean habit tracker for the phone, written in Rust and Next.js.</b></p>
 
-- Track personal habits and one-off tasks with categories, frequencies and
-  due dates.
-- Web push reminders for due tasks.
-- Calendar (month/week) and list views, favorites, archiving.
+<p align="center">
+  <img alt="Rust" src="https://img.shields.io/badge/Rust-2024-b7410e?logo=rust&logoColor=white">
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
+  <img alt="Postgres" src="https://img.shields.io/badge/Postgres-16-4169e1?logo=postgresql&logoColor=white">
+  <img alt="platform" src="https://img.shields.io/badge/platform-Web%20%7C%20PWA%20%7C%20Windows-555">
+  <img alt="auth" src="https://img.shields.io/badge/auth-Clerk-6c47ff">
+</p>
 
-## Repository
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#roadmap">Roadmap</a>
+</p>
 
-[github.com/lelelon225/recur](https://github.com/lelelon225/recur)
+<p align="center">
+  <img src="docs/assets/ritmo-banner.png" alt="Ritmo: your habits, your way" width="800">
+</p>
 
-## Stack
+> [!NOTE]
+> The app is called Ritmo. The repository, database and internal identifiers still say `recur`.
+
+## Features
+
+- Habits and one-off tasks with categories, frequencies, due dates and progress per interval.
+- Web push reminders, with a lead time per account or per task.
+- Calendar (month and week) and list views, archive.
+- Sign-in with Clerk (Google). Light and dark theme.
+- Installable as a PWA, plus a Windows desktop app.
+
+## How it works
 
 - `backend/` — Rust, Axum, sqlx (Postgres), Clerk token verification, web
   push. See [`backend/README.md`](backend/README.md).
@@ -26,7 +47,7 @@ Clerk.
 See [`docs/architecture.md`](docs/architecture.md) for module layout, the
 auth flow, and the frontend's atomic-design structure.
 
-## Getting started
+## Install
 
 Prerequisites: Rust (stable), Node.js with `yarn`, Docker, a Clerk application.
 
@@ -69,3 +90,7 @@ screen** / **Install app**.
 **iOS (Safari)**: open the site directly in Safari (not from a link
 preview inside another app — Safari won't offer the install option
 otherwise), tap the **Share** icon, then **Add to Home Screen**.
+
+## Roadmap
+
+Scope of the MVP: [`docs/Recur-Scope-MVP.md`](docs/Recur-Scope-MVP.md). Later: groups and shared tasks, favorites, profile pictures.
