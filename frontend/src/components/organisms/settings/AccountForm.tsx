@@ -2,10 +2,12 @@ import type { FormEvent, ChangeEvent, FocusEvent } from "react";
 import { Form as FormikForm } from "formik";
 import type { FormikErrors, FormikTouched } from "formik";
 import type { UserResponse as User } from "@/types/auth";
+import AvatarUpload from "@/components/molecules/AvatarUpload/AvatarUpload";
 import FormTextField from "@/components/molecules/form/FormTextField";
 
 type AccountFormProps = {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onAvatarChange: (url: string) => void;
   values: Partial<User>;
   errors: FormikErrors<Partial<User>>;
   touched: FormikTouched<Partial<User>>;
@@ -21,6 +23,7 @@ type AccountFormProps = {
 
 function AccountForm({
   onSubmit,
+  onAvatarChange,
   values,
   handleChange,
   handleBlur,
@@ -31,6 +34,15 @@ function AccountForm({
 }: AccountFormProps) {
   return (
     <FormikForm onSubmit={onSubmit} className={className}>
+      <AvatarUpload
+        user={{
+          firstName: values.firstName ?? "",
+          lastName: values.lastName ?? "",
+          avatarUrl: values.avatarUrl ?? null,
+        }}
+        onChange={onAvatarChange}
+        disabled={disabled}
+      />
       <FormTextField
         name="firstName"
         label="Vorname"
@@ -59,16 +71,6 @@ function AccountForm({
         error={!!touched.email && !!errors.email}
         helperText={touched.email ? errors.email : undefined}
         disabled
-      />
-      <FormTextField
-        name="avatarUrl"
-        label="Avatar-URL"
-        value={values.avatarUrl ?? ""}
-        onChange={handleChange}
-        onBlur={handleBlur}
-        error={!!touched.avatarUrl && !!errors.avatarUrl}
-        helperText={touched.avatarUrl ? errors.avatarUrl : undefined}
-        disabled={disabled}
       />
     </FormikForm>
   );

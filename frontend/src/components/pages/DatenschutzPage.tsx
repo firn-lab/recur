@@ -41,7 +41,9 @@ function DatenschutzPage() {
             Anmeldedienstleister Clerk (siehe Abschnitt "Anmeldung über Clerk
             und Google"). Beim ersten Login übernehmen wir diese Angaben von
             Clerk in dein Recur-Konto; Name und E-Mail-Adresse kannst du danach
-            in Recur anpassen, ohne dass sich Google oder Clerk ändern.
+            in Recur anpassen, ohne dass sich Google oder Clerk ändern. Ein in
+            Recur hochgeladenes Profilbild wird bei Clerk gespeichert; wir
+            speichern nur dessen Adresse.
             Zusätzlich speichern wir die eindeutige Konto-ID, die Clerk für dich
             vergibt, damit wir dich bei jedem Login deinem Recur-Konto zuordnen
             können. Besteht bereits ein Recur-Konto mit derselben, bestätigten
