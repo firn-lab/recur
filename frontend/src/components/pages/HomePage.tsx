@@ -27,7 +27,7 @@ function SectionHeader({
   action: ReactNode;
 }) {
   return (
-    <div className="mb-2 flex items-center justify-between">
+    <div className="mb-3 flex items-center justify-between">
       <h2 className="text-lg font-semibold text-foreground">{title}</h2>
       {action}
     </div>
@@ -109,7 +109,7 @@ function MobileHomeSections({
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div>
         <div>
           <FrequencyFilter
@@ -117,7 +117,7 @@ function MobileHomeSections({
             onChange={setFrequencyFilter}
           />
         </div>
-        <div className="mt-3 flex items-center justify-between gap-3">
+        <div className="my-3 flex items-center justify-between gap-3">
           <span className="text-[13px] text-muted-foreground">
             {sortedTasks.length} Aufgaben
           </span>
@@ -262,7 +262,7 @@ function HomePage() {
 
   return (
     <div>
-      <div className="mb-5 flex items-center justify-between gap-4">
+      <div className="mb-4 flex items-center justify-between gap-4">
         <FrequencyFilter
           value={frequencyFilter}
           onChange={setFrequencyFilter}

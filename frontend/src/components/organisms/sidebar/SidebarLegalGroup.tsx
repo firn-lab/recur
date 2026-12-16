@@ -29,7 +29,7 @@ function SidebarLegalGroup() {
         <SidebarMenuItem>
           <CollapsibleTrigger
             render={
-              <SidebarMenuButton className="rounded-lg px-3 text-base font-medium transition-colors hover:bg-accent hover:text-accent-foreground">
+              <SidebarMenuButton className="rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">
                 <Scale className="size-5" />
                 <span>Rechtliches</span>
                 <ChevronRight className="ml-auto size-5 transition-transform group-data-open/legal:rotate-90" />

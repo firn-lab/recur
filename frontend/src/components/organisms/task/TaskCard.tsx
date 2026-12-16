@@ -139,8 +139,8 @@ function TaskCard({
   return (
     <Card
       className={cn(
-        "flex h-full flex-col cursor-pointer transition-colors min-h-[184px] gap-0 rounded-[20px] border border-glass-border bg-glass shadow-glass ring-0 backdrop-blur-[24px] backdrop-saturate-[1.3] [--card-spacing:18px] max-md:min-h-0 max-md:[--card-spacing:--spacing(4)]",
-        overdue && "border-destructive",
+        "flex h-full flex-col cursor-pointer transition-colors min-h-[184px] gap-0 rounded-[20px] border border-glass-border bg-glass shadow-glass ring-0 backdrop-blur-[24px] backdrop-saturate-[1.3] [--card-spacing:--spacing(5)] max-md:min-h-0 max-md:[--card-spacing:--spacing(4)]",
+        overdue && "border-destructive/40",
         selectMode && selected && "ring-2 ring-primary",
         className,
       )}
@@ -168,7 +168,7 @@ function TaskCard({
         }
       }}
     >
-      <CardContent className="flex flex-1 flex-col gap-3.5 max-md:gap-3">
+      <CardContent className="flex flex-1 flex-col gap-4 max-md:gap-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <span
@@ -263,8 +263,8 @@ function TaskCard({
             {overdue && <OverdueBadge />}
           </div>
         </div>
-        <div className="mt-auto flex items-end justify-between gap-3.5">
-          <div className="flex min-w-0 flex-1 flex-col gap-2 max-md:gap-[7px]">
+        <div className="mt-auto flex items-end justify-between gap-4">
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
             <ProgressSegments value={clampedProgress} segments={segments} />
             <span className="text-xs text-muted-foreground">
               {!isMobile &&
@@ -313,7 +313,7 @@ function TaskCard({
                     "size-10 rounded-full",
                     "[&_svg]:size-[18px] [&_svg]:stroke-[2.4]",
                     !doneForCurrentPeriod &&
-                      "border-border bg-transparent dark:border-border dark:bg-transparent",
+                      "border-foreground/25 bg-inset text-foreground hover:bg-inset-active dark:border-foreground/25 dark:bg-inset dark:hover:bg-inset-active",
                   )}
                   // Geteilte Projekt-Tasks (ausserhalb von #152) behalten die alte
                   // Sperre; persönliche Tasks sind stattdessen toggle-bar (Klick

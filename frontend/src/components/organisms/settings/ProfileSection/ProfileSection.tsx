@@ -68,8 +68,8 @@ function ProfileSection() {
 
   return (
     <SettingsCard id="profile" className="gap-5">
-      <h2 className="text-base font-semibold">Profil</h2>
-      <div className="flex items-center gap-[18px]">
+      <h2 className="text-base font-semibold max-md:sr-only">Profil</h2>
+      <div className="flex items-center gap-4">
         <UserAvatar
           user={user}
           className="size-[72px] after:hidden *:data-[slot=avatar-fallback]:bg-primary *:data-[slot=avatar-fallback]:text-2xl *:data-[slot=avatar-fallback]:font-semibold *:data-[slot=avatar-fallback]:text-primary-foreground"

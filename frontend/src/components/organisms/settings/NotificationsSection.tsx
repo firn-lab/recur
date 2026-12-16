@@ -50,7 +50,9 @@ function NotificationsSection({ initialSettings }: NotificationsSectionProps) {
 
   return (
     <SettingsCard id="notifications" className="gap-1.5">
-      <h2 className="text-base font-semibold">Benachrichtigungen</h2>
+      <h2 className="text-base font-semibold max-md:sr-only">
+        Benachrichtigungen
+      </h2>
       <NotificationForm
         values={settings}
         disabled={saving}

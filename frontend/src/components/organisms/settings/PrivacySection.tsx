@@ -27,8 +27,8 @@ function PrivacySection() {
 
   return (
     <SettingsCard id="account">
-      <h2 className="text-base font-semibold">Konto</h2>
-      <div className="flex flex-wrap gap-2.5">
+      <h2 className="text-base font-semibold max-md:sr-only">Konto</h2>
+      <div className="flex flex-wrap gap-2">
         <Button
           variant="outline"
           className="h-[42px] rounded-[12px] border-border bg-inset px-[18px] text-sm font-semibold dark:border-border dark:bg-inset"
@@ -49,7 +49,7 @@ function PrivacySection() {
           trigger={
             <Button
               variant="outline"
-              className="h-[42px] rounded-[12px] border-destructive bg-transparent px-[18px] text-sm font-semibold text-destructive hover:text-destructive dark:border-destructive dark:bg-transparent"
+              className="h-[42px] rounded-[12px] border-transparent bg-transparent px-4 text-sm font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-transparent dark:bg-transparent dark:hover:bg-destructive/10"
             >
               Konto löschen
             </Button>

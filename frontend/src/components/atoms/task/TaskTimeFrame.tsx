@@ -19,7 +19,7 @@ function TaskTimeFrame({ start, end }: TaskTimeFrameProps) {
           : "Kein Zeitraum angegeben";
 
   return (
-    <div className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
       <span>{label}</span>
     </div>
   );

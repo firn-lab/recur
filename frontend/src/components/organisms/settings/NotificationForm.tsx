@@ -12,6 +12,7 @@ import type {
   ReminderLeadTime,
 } from "@/types/notifications";
 import { LEAD_TIME_OPTIONS } from "@/constants/taskOptions";
+import { cn } from "@/lib/utils";
 
 type NotificationFormProps = {
   values: NotificationSettings;
@@ -19,9 +20,19 @@ type NotificationFormProps = {
   onFieldChange: (update: Partial<NotificationSettings>) => void;
 };
 
-function row(title: string, description: string, control: ReactNode) {
+function row(
+  title: string,
+  description: string,
+  control: ReactNode,
+  stack = false,
+) {
   return (
-    <div className="flex items-center justify-between gap-4 py-2.5">
+    <div
+      className={cn(
+        "flex items-center justify-between gap-4 py-3",
+        stack && "max-md:flex-col max-md:items-stretch max-md:gap-2",
+      )}
+    >
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="text-sm font-medium">{title}</span>
         <span className="text-[13px] text-muted-foreground">{description}</span>
@@ -60,7 +71,7 @@ function NotificationForm({
           <SelectTrigger
             aria-label="Erinnerungs-Vorlauf"
             disabled={disabled}
-            className="w-[160px] shrink-0 rounded-[12px] border-border bg-inset px-3 text-[13px] font-medium data-[size=default]:h-[38px] dark:bg-inset"
+            className="w-[180px] shrink-0 rounded-[12px] border-border bg-inset px-3 text-[13px] font-medium data-[size=default]:h-[38px] dark:bg-inset max-md:w-full"
           >
             <SelectValue>
               {(value: ReminderLeadTime) =>
@@ -77,6 +88,7 @@ function NotificationForm({
             ))}
           </SelectContent>
         </Select>,
+        true,
       )}
       <div className="opacity-55">
         {row(

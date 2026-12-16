@@ -70,7 +70,7 @@ function MobileSettings() {
   const icon = "size-[18px] shrink-0 text-muted-foreground";
 
   return (
-    <div className="flex flex-col gap-3.5">
+    <div className="flex flex-col gap-3">
       {user && (
         <SettingsCard className="flex-row items-center">
           <div className="relative shrink-0">

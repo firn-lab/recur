@@ -19,13 +19,13 @@ function SidebarNavigation({
 }: SidebarNavigationProps) {
   return (
     <SidebarGroup>
-      <SidebarMenu>
+      <SidebarMenu className="gap-1">
         {destinations.map((destination) => (
           <SidebarMenuItem key={destination.path}>
             <SidebarMenuButton
               isActive={activeValue === destination.path}
               onClick={() => handleNavigation(destination.path)}
-              className="gap-3 rounded-[12px] px-3 text-base font-medium text-muted-foreground data-active:bg-inset-active data-active:text-foreground data-active:shadow-sm dark:data-active:shadow-none"
+              className="gap-3 rounded-[12px] px-3 text-base font-medium text-muted-foreground hover:bg-inset hover:text-foreground data-active:bg-inset-active data-active:text-foreground data-active:shadow-sm dark:data-active:shadow-none"
             >
               <destination.icon className="size-5" />
               <span>{destination.label}</span>
