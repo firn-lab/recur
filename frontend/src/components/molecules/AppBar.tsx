@@ -100,7 +100,8 @@ function AppBar({
         )}
         {pathname === "/" && tasks.length > 0 && (
           <span className="text-sm text-muted-foreground">
-            {openCount} von {tasks.length} Aufgaben noch offen
+            {openCount} von {tasks.length}{" "}
+            {tasks.length === 1 ? "Aufgabe" : "Aufgaben"} noch offen
           </span>
         )}
       </div>

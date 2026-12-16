@@ -119,7 +119,8 @@ function MobileHomeSections({
         </div>
         <div className="my-3 flex items-center justify-between gap-3">
           <span className="text-[13px] text-muted-foreground">
-            {sortedTasks.length} Aufgaben
+            {sortedTasks.length}{" "}
+            {sortedTasks.length === 1 ? "Aufgabe" : "Aufgaben"}
           </span>
           <Sorter sortBy={sortBy} setSortBy={setSortBy} />
         </div>

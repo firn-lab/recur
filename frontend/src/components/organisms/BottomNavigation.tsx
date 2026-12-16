@@ -138,17 +138,12 @@ function BottomNavigation({
   return (
     <nav
       ref={navRef}
-      className="fixed z-20 flex touch-none items-stretch h-16 rounded-full border border-glass-border bg-glass shadow-glass backdrop-blur-[24px] backdrop-saturate-[1.3]"
+      className="fixed z-20 flex touch-none items-stretch h-[58px] rounded-full border border-glass-border bg-glass shadow-glass backdrop-blur-[24px] backdrop-saturate-[1.3]"
       style={{
         left: NAV_EDGE_INSET,
         right: NAV_EDGE_INSET,
-        // Nicht addieren: env(safe-area-inset-bottom) allein reicht schon aus,
-        // um den Home-Indicator freizuhalten (iPhone: ~34px, deutlich mehr
-        // als NAV_EDGE_INSET) - das zusätzliche Aufaddieren liess die Bar
-        // unnötig hoch/den unteren Abstand ungleich grösser wirken als den
-        // seitlichen. max() sorgt nur auf Geräten ohne Safe-Area (Android)
-        // dafür, dass der Abstand nicht unter NAV_EDGE_INSET fällt.
-        bottom: "max(1rem, env(safe-area-inset-bottom))",
+        // 8px Luft über dem Home-Indikator; ohne Safe-Area (Android) 1rem.
+        bottom: "max(1rem, calc(env(safe-area-inset-bottom) + 8px))",
       }}
       aria-label="Hauptnavigation"
       onPointerDown={handlePointerDown}

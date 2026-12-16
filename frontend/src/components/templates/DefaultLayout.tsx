@@ -108,7 +108,7 @@ function DefaultLayout({ children, pageTitle }: DefaultLayoutProps) {
           <div
             className={cn(
               "flex mx-auto w-full",
-              isMobile ? "px-4 pt-1 pb-32" : "px-5 pt-1 pb-6",
+              isMobile ? "px-4 pt-1 pb-[calc(env(safe-area-inset-bottom)+6.5rem)]" : "px-5 pt-1 pb-6",
               !WIDE_ROUTES.has(pathname) && "max-w-6xl",
             )}
           >

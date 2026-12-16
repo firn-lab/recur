@@ -43,6 +43,7 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --color-brand: #e11d48;
   --color-inset: var(--inset);
   --color-inset-active: var(--inset-active);
   --color-glass: var(--glass);

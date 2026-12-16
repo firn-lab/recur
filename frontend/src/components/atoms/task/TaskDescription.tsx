@@ -3,7 +3,8 @@ type TaskDescriptionProps = {
 };
 
 function TaskDescription({ description }: TaskDescriptionProps) {
-  if (!description) return null;
+  // "Keine Beschreibung" ist der Platzhalter aus resolveDescription().
+  if (!description || description === "Keine Beschreibung") return null;
 
   return <p className="text-sm text-muted-foreground">{description}</p>;
 }
