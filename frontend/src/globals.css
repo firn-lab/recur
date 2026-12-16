@@ -244,3 +244,18 @@ html[data-desktop] [data-slot="sidebar-container"] {
 .bg-glass {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E");
 }
+
+/* Mobile ohne Verlauf: Safari färbt Status- und Adressleiste einfarbig ein,
+ * mit Verlauf entsteht dort eine Kante. Werte = themeColor in app/layout.tsx. */
+@media (max-width: 767px) {
+  :root {
+    --background: #e6e8ee;
+  }
+  .dark {
+    --background: #1a1d23;
+  }
+  body,
+  .dark body {
+    background-image: none;
+  }
+}
