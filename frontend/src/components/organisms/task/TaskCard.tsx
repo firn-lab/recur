@@ -27,7 +27,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useGroupsContext } from "@/contexts/GroupsContext";
 import useNow from "@/hooks/useNow";
 import { FREQUENCY_INTERVAL_DAYS, isOverdue } from "@/utils/taskCompletions";
-import { useBreakpoint } from "@/hooks/useBreakpoint";
 import OverdueBadge from "@/components/atoms/task/OverdueBadge";
 
 type TaskCardProps = {
@@ -116,7 +115,6 @@ function TaskCard({
   const [detailOpen, setDetailOpen] = useState(false);
 
   // Ein Segment pro Haken, solange sie in eine Zeile passen.
-  const isMobile = useBreakpoint() === "mobile";
   const interval = FREQUENCY_INTERVAL_DAYS[task.frequency];
   const checks =
     interval && task.daysInSpan ? Math.round(task.daysInSpan / interval) : 0;
@@ -139,7 +137,7 @@ function TaskCard({
   return (
     <Card
       className={cn(
-        "flex h-full flex-col cursor-pointer transition-colors min-h-[184px] gap-0 rounded-[20px] border border-glass-border bg-glass shadow-glass ring-0 backdrop-blur-[24px] backdrop-saturate-[1.3] [--card-spacing:--spacing(5)] max-md:min-h-0 max-md:[--card-spacing:--spacing(4)]",
+        "flex h-full flex-col cursor-pointer transition-colors min-h-[160px] gap-0 rounded-[20px] border border-glass-border bg-glass shadow-glass ring-0 backdrop-blur-[24px] backdrop-saturate-[1.3] [--card-spacing:--spacing(5)] max-md:min-h-0 max-md:[--card-spacing:--spacing(4)]",
         overdue && "border-destructive/40",
         selectMode && selected && "ring-2 ring-primary",
         className,
@@ -252,7 +250,7 @@ function TaskCard({
           <div className="line-clamp-1">
             <TaskTitle title={task.name} />
           </div>
-          <div className="line-clamp-1">
+          <div className="line-clamp-1 empty:hidden">
             <TaskDescription description={task.description} />
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -267,10 +265,9 @@ function TaskCard({
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <ProgressSegments value={clampedProgress} segments={segments} />
             <span className="text-xs text-muted-foreground">
-              {!isMobile &&
-                checks > 0 &&
-                `${task.amountDid ?? task.completions?.length ?? 0} von ${checks} · `}
-              {Math.round(clampedProgress)} %
+              {checks > 0
+                ? `${task.amountDid ?? task.completions?.length ?? 0} von ${checks} erledigt`
+                : `${Math.round(clampedProgress)} %`}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -310,10 +307,10 @@ function TaskCard({
                   size="icon"
                   variant={doneForCurrentPeriod ? "default" : "outline"}
                   className={cn(
-                    "size-10 rounded-full",
+                    "size-11 rounded-full",
                     "[&_svg]:size-[18px] [&_svg]:stroke-[2.4]",
                     !doneForCurrentPeriod &&
-                      "border-foreground/25 bg-inset text-foreground hover:bg-inset-active dark:border-foreground/25 dark:bg-inset dark:hover:bg-inset-active",
+                      "border-brand/50 bg-brand/15 text-brand hover:bg-brand/25 hover:text-brand dark:border-brand/50 dark:bg-brand/20 dark:hover:bg-brand/30",
                   )}
                   // Geteilte Projekt-Tasks (ausserhalb von #152) behalten die alte
                   // Sperre; persönliche Tasks sind stattdessen toggle-bar (Klick
