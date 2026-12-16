@@ -27,7 +27,7 @@ function AppSidebarUser({ user }: AppSidebarUserProps) {
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <SidebarMenuButton size="lg" className="h-auto w-full rounded-[14px] bg-inset">
+              <SidebarMenuButton size="lg" className="h-auto w-full rounded-[14px] hover:bg-inset aria-expanded:bg-inset">
                 <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                   <UserAvatar
                     user={user}
