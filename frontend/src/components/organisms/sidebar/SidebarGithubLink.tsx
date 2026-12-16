@@ -21,7 +21,7 @@ function SidebarGithubLink() {
             />
           }
         >
-          <GithubIcon className="h-4 w-4" />
+          <GithubIcon className="size-5" />
           <span>GitHub</span>
         </SidebarMenuButton>
       </SidebarMenuItem>

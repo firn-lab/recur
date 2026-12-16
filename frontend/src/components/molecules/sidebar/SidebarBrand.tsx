@@ -9,12 +9,12 @@ function SidebarBrand({ onClick }: SidebarBrandProps) {
   return (
     <SidebarHeader>
       <SidebarMenuButton size="lg" onClick={onClick}>
-        <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-          <TerminalIcon className="size-4" />
+        <div className="flex aspect-square size-10 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+          <TerminalIcon className="size-5" />
         </div>
-        <div className="grid flex-1 text-left text-sm leading-tight">
+        <div className="grid flex-1 text-left text-base leading-tight">
           <span className="truncate font-medium">Recur</span>
-          <span className="truncate text-xs">Just Habits.</span>
+          <span className="truncate text-sm">Just Habits.</span>
         </div>
       </SidebarMenuButton>
     </SidebarHeader>

@@ -30,11 +30,11 @@ function AppSidebarUser({ user }: AppSidebarUserProps) {
               <SidebarMenuButton size="lg" className="w-full">
                 <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                   <UserAvatar user={user} />
-                  <div className="grid flex-1 text-left text-sm leading-tight">
+                  <div className="grid flex-1 text-left text-base leading-tight">
                     <span className="truncate font-medium">
                       {user.firstName} {user.lastName}
                     </span>
-                    <span className="truncate text-xs">{user.email}</span>
+                    <span className="truncate text-sm">{user.email}</span>
                   </div>
                 </div>
               </SidebarMenuButton>
