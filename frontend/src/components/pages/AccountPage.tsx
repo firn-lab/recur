@@ -89,10 +89,12 @@ function AccountPage() {
           handleChange,
           handleBlur,
           handleSubmit,
+          setFieldValue,
         }) => (
           <>
             <AccountForm
               onSubmit={handleSubmit}
+              onAvatarChange={(url) => setFieldValue("avatarUrl", url)}
               values={values}
               errors={errors}
               touched={touched}
