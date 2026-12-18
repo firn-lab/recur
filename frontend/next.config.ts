@@ -34,7 +34,12 @@ const withPWA = withPWAInit({
           ),
         handler: "NetworkOnly",
       },
-      ...defaultRuntimeCaching,
+      // Der Default-Eintrag "cross-origin" (NetworkFirst) fängt auch
+      // clerk-js von clerk.<domain> ab; schlägt der Fetch im Service Worker
+      // fehl, bricht das Clerk-Laden ab. Ohne Route holt der Browser direkt.
+      ...defaultRuntimeCaching.filter(
+        (entry) => entry.options?.cacheName !== "cross-origin",
+      ),
     ],
   },
 });
